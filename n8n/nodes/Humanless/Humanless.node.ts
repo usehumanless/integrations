@@ -116,6 +116,11 @@ async function runOperation(
 			const body: IDataObject = { channels: channels.length ? channels : ['email'] };
 			if (additional.domain) body.domain = additional.domain;
 			if (additional.ttlSeconds) body.ttl_seconds = additional.ttlSeconds;
+			const declared = String(additional.declaredPlatforms ?? '')
+				.split(/[\s,]+/)
+				.map((p) => p.trim().toLowerCase())
+				.filter(Boolean);
+			if (declared.length) body.declared_platforms = declared;
 			const res = await humanlessRequest.call(this, i, 'POST', '/v1/identities', { body });
 			return [res.body];
 		}
@@ -147,7 +152,10 @@ async function runOperation(
 		}
 	}
 
-	if (resource === 'message' && (operation === 'waitForCode' || operation === 'waitForLink')) {
+	if (
+		resource === 'message' &&
+		(operation === 'waitForCode' || operation === 'waitForLink' || operation === 'waitForMessage')
+	) {
 		const identityId = this.getNodeParameter('identityId', i) as string;
 		const timeout = this.getNodeParameter('timeout', i, 60) as number;
 		const options = this.getNodeParameter('options', i, {}) as IDataObject;
@@ -160,26 +168,33 @@ async function runOperation(
 				});
 			}
 		}
-		const field = operation === 'waitForCode' ? 'code' : 'url';
+		// waitForMessage (= MCP wait_for_verification_code) takes the next message, with a code and/or a link
+		const field = operation === 'waitForCode' ? 'code' : operation === 'waitForLink' ? 'url' : null;
 		const message = await waitForMessage.call(this, i, {
 			identityId,
 			channel: (options.channel as string) || 'any',
 			timeoutSeconds: timeout,
 			since,
-			accept: (m) => m[field] !== null && m[field] !== undefined,
+			accept: (m) => field === null || (m[field] !== null && m[field] !== undefined),
 		});
 		if (message) return [{ identity_id: identityId, ...message }];
 		if (options.errorOnTimeout === false) {
-			return [{ identity_id: identityId, timed_out: true, [field]: null }];
+			return [
+				field === null
+					? { identity_id: identityId, timed_out: true, code: null, url: null }
+					: { identity_id: identityId, timed_out: true, [field]: null },
+			];
 		}
-		throw new NodeOperationError(
-			this.getNode(),
-			`No message with a ${operation === 'waitForCode' ? 'code' : 'link'} arrived within ${timeout}s`,
-			{
-				itemIndex: i,
-				description: 'Increase the timeout, or check that the app sent to this identity.',
-			},
-		);
+		const what =
+			field === 'code'
+				? 'message with a code'
+				: field === 'url'
+					? 'message with a link'
+					: 'message';
+		throw new NodeOperationError(this.getNode(), `No ${what} arrived within ${timeout}s`, {
+			itemIndex: i,
+			description: 'Increase the timeout, or check that the app sent to this identity.',
+		});
 	}
 
 	if (resource === 'totp' && operation === 'getCode') {

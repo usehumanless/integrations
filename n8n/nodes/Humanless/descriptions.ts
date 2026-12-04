@@ -43,13 +43,15 @@ export const identityOperations: INodeProperties = {
 		{
 			name: 'Create',
 			value: 'create',
-			description: 'Create a disposable identity (email inbox and/or TOTP secret)',
+			description:
+				'Create a disposable identity (email address and/or TOTP secret) for testing sign-up, login or 2FA on an app you own or are authorized to test (MCP tool: create_verification_identity)',
 			action: 'Create an identity',
 		},
 		{
 			name: 'Delete',
 			value: 'delete',
-			description: 'Delete an identity (idempotent)',
+			description:
+				'Delete an identity when you are done with it. Its email address stops receiving mail. Safe to call more than once (MCP tool: delete_verification_identity).',
 			action: 'Delete an identity',
 		},
 		{
@@ -61,7 +63,8 @@ export const identityOperations: INodeProperties = {
 		{
 			name: 'Get Many',
 			value: 'getAll',
-			description: 'List identities this API key can use',
+			description:
+				'List the identities this API key can use, newest first (MCP tool: list_identities)',
 			action: 'Get many identities',
 		},
 	],
@@ -104,6 +107,15 @@ export const identityFields: INodeProperties[] = [
 				default: 3600,
 				description:
 					'Lifetime of the identity in seconds. Defaults to the server default (1 hour).',
+			},
+			{
+				displayName: 'Declared Platforms',
+				name: 'declaredPlatforms',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. google, apple',
+				description:
+					"Comma-separated consumer platforms (watch-list IDs such as google, apple, microsoft, meta, amazon) on which this identity is the account owner's OWN account or test account. Only with an account-wide key. Leave empty for your own apps.",
 			},
 		],
 	},
@@ -170,12 +182,19 @@ export const messageOperations: INodeProperties = {
 			description: 'Wait for a message containing a magic link and return the parsed URL',
 			action: 'Wait for a magic link',
 		},
+		{
+			name: 'Wait for Verification Code',
+			value: 'waitForMessage',
+			description:
+				'Block until the next email arrives for an identity, then return the extracted OTP code and/or magic link (MCP tool: wait_for_verification_code)',
+			action: 'Wait for the next verification message',
+		},
 	],
 	default: 'waitForCode',
 };
 
 export const messageFields: INodeProperties[] = [
-	identityIdField('message', ['waitForCode', 'waitForLink']),
+	identityIdField('message', ['waitForCode', 'waitForLink', 'waitForMessage']),
 	{
 		displayName: 'Timeout (Seconds)',
 		name: 'timeout',
@@ -239,7 +258,7 @@ export const totpOperations: INodeProperties = {
 			name: 'Get Code',
 			value: 'getCode',
 			description:
-				"Get the current TOTP code for the identity's secret or one of its imported authenticators",
+				'Return the current authenticator (TOTP) code for an identity, or for one of its imported authenticators, and how many seconds it stays valid (MCP tools: get_totp_code, get_authenticator_code)',
 			action: 'Get a TOTP code',
 		},
 	],
@@ -289,7 +308,7 @@ export const authenticatorOperations: INodeProperties = {
 			name: 'Enroll',
 			value: 'enroll',
 			description:
-				'Import a TOTP authenticator (2FA) from an otpauth:// URI, a setup key or a QR code image',
+				'Save a TOTP authenticator (the 2FA "authenticator app" setup) for an identity, on an account you own or are authorized to test, from an otpauth:// URI, a setup key or a QR code image (MCP tools: enroll_authenticator, store_backup_codes)',
 			action: 'Enroll an authenticator',
 		},
 	],

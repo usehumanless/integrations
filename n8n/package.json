@@ -1,12 +1,13 @@
 {
 	"name": "n8n-nodes-humanless",
 	"version": "0.1.0",
-	"description": "n8n community node for Humanless: email inboxes with parsed OTP codes and magic links, TOTP and authenticator import for AI agents and test automation",
+	"description": "Identity for AI agents: n8n community node for Humanless. Disposable email inboxes with parsed OTP codes and magic links, TOTP and authenticator import, for apps you own or are authorized to test.",
 	"license": "MIT",
 	"homepage": "https://usehumanless.com",
 	"keywords": [
 		"n8n-community-node-package",
 		"humanless",
+		"identity",
 		"otp",
 		"totp",
 		"2fa",
@@ -20,7 +21,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/humanless/n8n-nodes-humanless.git"
+		"url": "git+https://github.com/usehumanless/n8n-nodes-humanless.git"
 	},
 	"engines": {
 		"node": ">=20.19"

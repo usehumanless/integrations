@@ -1,6 +1,6 @@
 # n8n-nodes-humanless
 
-An [n8n](https://n8n.io) community node for [Humanless](https://usehumanless.com): identity for AI agents and test automation. It gives your workflows disposable email inboxes with parsed OTP codes and magic links, TOTP secrets, authenticator import (QR code, otpauth:// URI or setup key) with backup codes, and per-agent scoped API keys with an audit log.
+**Identity for AI agents.** An [n8n](https://n8n.io) community node for [Humanless](https://usehumanless.com). It gives your workflows and AI agents disposable email inboxes with parsed OTP codes and magic links, TOTP secrets, authenticator import (QR code, otpauth:// URI or setup key) with backup codes, and per-agent scoped API keys with an audit log.
 
 [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Example](#example-workflow) · [Use policy](#use-policy) · [Development](#development) · [Publishing and n8n verification](#publishing-and-n8n-verification)
 
@@ -43,18 +43,30 @@ Scoped agent keys are limited by their permissions (`create`, `read`, `delete`, 
 
 ## Operations
 
-| Resource      | Operation         | API call                                                        | Output                                                                                                                                                                                                               |
-| ------------- | ----------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity      | **Create**        | `POST /v1/identities`                                           | `identity_id`, `email`, `totp_secret`, `expires_at`, ... Channels: Email, TOTP. Optional TTL and email domain                                                                                                        |
-| Identity      | **Delete**        | `DELETE /v1/identities/:id`                                     | `{ identity_id, status: "deleted" }` (idempotent)                                                                                                                                                                    |
-| Identity      | **Get**           | `GET /v1/identities/:id`                                        | The identity                                                                                                                                                                                                         |
-| Identity      | **Get Many**      | `GET /v1/identities` (follows `next_cursor`)                    | One item per identity. Return All / Limit, status filter (Active / All)                                                                                                                                              |
-| Message       | **Wait for Code** | long-polls `GET /v1/identities/:id/wait`                        | The message with the parsed OTP `code`, plus `sender`, `subject`, `received_at`, `raw_snippet`                                                                                                                       |
-| Message       | **Wait for Link** | long-polls `GET /v1/identities/:id/wait`                        | The message with the parsed magic-link `url`                                                                                                                                                                         |
-| TOTP          | **Get Code**      | `GET /v1/identities/:id/totp`                                   | `code`, `seconds_remaining` (and `next_code` near the end of a period). Optional authenticator ID or issuer to pick an imported authenticator                                                                        |
-| Authenticator | **Enroll**        | `POST /v1/identities/:id/authenticators` (+ `.../backup_codes`) | `authenticator_id`, `current_code` to confirm the site's 2FA setup, `identity_expires_at`, `warning`. Source: otpauth:// URI, setup key, or a QR image from a binary field. Optional backup codes are stored with it |
+| Resource      | Operation                      | API call                                                        | Output                                                                                                                                                                                                               |
+| ------------- | ------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity      | **Create**                     | `POST /v1/identities`                                           | `identity_id`, `email`, `totp_secret`, `expires_at`, ... Channels: Email, TOTP. Optional TTL, email domain and Declared Platforms (only for the owner's own accounts on major consumer platforms)                    |
+| Identity      | **Delete**                     | `DELETE /v1/identities/:id`                                     | `{ identity_id, status: "deleted" }` (idempotent)                                                                                                                                                                    |
+| Identity      | **Get**                        | `GET /v1/identities/:id`                                        | The identity                                                                                                                                                                                                         |
+| Identity      | **Get Many**                   | `GET /v1/identities` (follows `next_cursor`)                    | One item per identity. Return All / Limit, status filter (Active / All)                                                                                                                                              |
+| Message       | **Wait for Code**              | long-polls `GET /v1/identities/:id/wait`                        | The message with the parsed OTP `code`, plus `sender`, `subject`, `received_at`, `raw_snippet`                                                                                                                       |
+| Message       | **Wait for Link**              | long-polls `GET /v1/identities/:id/wait`                        | The message with the parsed magic-link `url`                                                                                                                                                                         |
+| Message       | **Wait for Verification Code** | long-polls `GET /v1/identities/:id/wait`                        | The next message, with the parsed `code` and/or `url` (same as the MCP tool `wait_for_verification_code`)                                                                                                            |
+| TOTP          | **Get Code**                   | `GET /v1/identities/:id/totp`                                   | `code`, `seconds_remaining` (and `next_code` near the end of a period). Optional authenticator ID or issuer to pick an imported authenticator                                                                        |
+| Authenticator | **Enroll**                     | `POST /v1/identities/:id/authenticators` (+ `.../backup_codes`) | `authenticator_id`, `current_code` to confirm the site's 2FA setup, `identity_expires_at`, `warning`. Source: otpauth:// URI, setup key, or a QR image from a binary field. Optional backup codes are stored with it |
 
-Wait operations behave like the official SDK's `waitForCode` / `waitForLink`. They re-poll on the server's 60-second rounds until the **Timeout** you set (default 60 s), and they skip messages without a code or link, such as a welcome email. Options:
+Each operation matches a tool of the [Humanless MCP server](https://usehumanless.com/docs), so an agent sees the same names everywhere. When you add the node as a tool on an AI Agent node, name it after the MCP tool:
+
+| Operation                            | MCP tool                                        |
+| ------------------------------------ | ----------------------------------------------- |
+| Identity → Create                    | `create_verification_identity`                  |
+| Identity → Delete                    | `delete_verification_identity`                  |
+| Identity → Get Many                  | `list_identities`                               |
+| Message → Wait for Verification Code | `wait_for_verification_code`                    |
+| TOTP → Get Code                      | `get_totp_code` / `get_authenticator_code`      |
+| Authenticator → Enroll               | `enroll_authenticator` (+ `store_backup_codes`) |
+
+Wait for Code and Wait for Link behave like the official SDK's `waitForCode` / `waitForLink`. They re-poll on the server's 60-second rounds until the **Timeout** you set (default 60 s), and they skip messages without a code or link, such as a welcome email. Options:
 
 - **Received After**: a time taken just _before_ you trigger the send (for example `{{ $now.minus(5, 'seconds').toISO() }}`). It makes the wait race-free and repeatable. Without it, the oldest unconsumed message is returned and consumed.
 - **Channel**: Any (default) or Email.

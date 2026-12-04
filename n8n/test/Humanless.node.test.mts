@@ -25,6 +25,7 @@ describe('description', () => {
 				'getAll',
 				'waitForCode',
 				'waitForLink',
+				'waitForMessage',
 				'getCode',
 				'enroll',
 			]),
@@ -82,6 +83,23 @@ describe('identity', () => {
 			body: { channels: ['email', 'totp'], ttl_seconds: 900, domain: 'x.test' },
 			returnFullResponse: true,
 			ignoreHttpStatusErrors: true,
+		});
+	});
+
+	it('sends declared platforms as a lower-case list', async () => {
+		const { ctx, requests } = createContext({
+			params: {
+				resource: 'identity',
+				operation: 'create',
+				channels: ['email'],
+				additionalFields: { declaredPlatforms: 'Google, apple' },
+			},
+			respond: () => ({ statusCode: 201, body: { identity_id: ID } }),
+		});
+		await node.execute.call(ctx);
+		expect(requests[0].body).toEqual({
+			channels: ['email'],
+			declared_platforms: ['google', 'apple'],
 		});
 	});
 
@@ -175,6 +193,34 @@ describe('identity', () => {
 });
 
 describe('message wait', () => {
+	it('waitForMessage (wait_for_verification_code) returns the next message, code or link', async () => {
+		const replies = [
+			{ statusCode: 408, body: { error: { code: 'timeout', message: 'no message' } } },
+			{
+				statusCode: 200,
+				body: {
+					type: 'magic_link',
+					code: null,
+					url: 'https://app.test/m',
+					received_at: '2026-12-04T10:00:00.000Z',
+				},
+			},
+		];
+		const { ctx, requests } = createContext({
+			params: {
+				resource: 'message',
+				operation: 'waitForMessage',
+				identityId: ID,
+				timeout: 30,
+				options: {},
+			},
+			respond: () => replies.shift()!,
+		});
+		const [out] = await node.execute.call(ctx);
+		expect(out[0].json).toMatchObject({ identity_id: ID, code: null, url: 'https://app.test/m' });
+		expect(requests).toHaveLength(2);
+	});
+
 	it('re-polls on 408, skips messages without a code, returns the code', async () => {
 		const replies = [
 			{ statusCode: 408, body: { error: { code: 'timeout', message: 'no message' } } },
