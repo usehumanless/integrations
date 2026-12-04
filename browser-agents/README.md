@@ -1,0 +1,17 @@
+# Humanless for browser agents
+
+Runnable templates that give browser agents a real inbox, parsed email codes / magic links and TOTP 2FA through
+[Humanless](https://usehumanless.com):
+
+| folder | framework | what | package |
+| --- | --- | --- | --- |
+| [`browser-use/`](browser-use) | browser-use 1.0 (Python) | Humanless as `@tools.action` custom actions | `humanless-browser-use` (PyPI) |
+| [`stagehand/`](stagehand) | Stagehand v4 (TypeScript) | `HumanlessKit` + `signUpWithHumanless` flow with `act`/`extract` | `humanless-stagehand` (npm) |
+| [`skyvern-bridge/`](skyvern-bridge) | Skyvern | HTTP bridge implementing Skyvern's `totp_url` contract | `humanless-skyvern-bridge` (PyPI) |
+
+All three run against the public Acme demo app (`https://api.usehumanless.com/demo/acme`) with a free 1-hour sandbox
+key: `curl -X POST https://api.usehumanless.com/v1/sandbox/keys`. Each folder has its own README, tests and an
+`UPSTREAM_PR.md` with a PR-ready description for the framework's repo.
+
+> **Use policy.** Use Humanless only for apps and accounts you own or are authorized to use or test. Never create
+> bulk or fake accounts, and never use it to get around someone else's verification.

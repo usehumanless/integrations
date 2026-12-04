@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "humanless-browser-use"
+version = "0.1.0"
+description = "Humanless custom actions for browser-use 1.0: give a browser agent a real inbox, parsed OTP codes and TOTP 2FA for apps you own or are authorized to test."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+license = "MIT"
+authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
+keywords = ["browser-use", "humanless", "otp", "2fa", "totp", "email-verification", "ai-agent", "qa"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "browser-use==1.0.9",
+  "humanless==0.1.1",
+  "httpx==0.29.0",
+]
+
+[project.urls]
+Homepage = "https://usehumanless.com"
+Documentation = "https://usehumanless.com/docs"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/humanless_browser_use"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "examples", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: hits the real Humanless sandbox and starts a local Chrome (set HUMANLESS_LIVE=1)"]

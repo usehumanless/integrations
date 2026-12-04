@@ -1,0 +1,28 @@
+# PR: browser-use examples — sign-up with email OTP + TOTP 2FA via Humanless custom actions
+
+**Target:** `browser-use/browser-use` → `examples/custom-functions/humanless_signup.py` (or the templates list)
+
+## What
+An example that registers [Humanless](https://usehumanless.com) as browser-use 1.0 custom actions
+(`@tools.action(...)` on `Tools`) so the agent can finish a sign-up on its own:
+
+- `create_inbox` → a real email address for the sign-up form
+- `wait_for_email_code` / `wait_for_magic_link` → the parsed OTP / link, push-based (no inbox scraping)
+- `enroll_authenticator` → imports the site's 2FA from the `otpauth://` URI or setup key and returns the TOTP code
+- `get_authenticator_code`, `delete_inbox`
+
+It runs against a public demo app (`https://api.usehumanless.com/demo/acme`) with a free 1-hour sandbox key
+(`POST https://api.usehumanless.com/v1/sandbox/keys`, no sign-up), so reviewers can try it without an account.
+
+## Why
+Email verification and authenticator 2FA are the most common place a browser agent stops and asks a human. This shows
+the 1.0 custom-action pattern on a realistic multi-step flow (form → emailed code → QR 2FA).
+
+## Testing
+- Offline: actions register on `Tools`; JSON schemas come from the function signatures.
+- Live: a real `Agent` + local Chrome + sandbox completes sign-up, email verification and 2FA. The model is a scripted
+  Pydantic AI `FunctionModel`, so CI needs no LLM key.
+
+## Responsible use
+The example and README state that Humanless is only for apps/accounts you own or are authorized to test, never for
+bulk/fake accounts or bypassing others' verification. Sandbox keys can only receive mail from the demo app.

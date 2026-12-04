@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "humanless-skyvern-bridge"
+version = "0.1.0"
+description = "Skyvern totp_url bridge backed by Humanless: serves emailed OTP codes, magic links and authenticator (TOTP) codes to Skyvern tasks, for apps you own or are authorized to test."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
+keywords = ["skyvern", "humanless", "totp", "otp", "2fa", "webhook", "browser-agent"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: AsyncIO",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "humanless==0.1.1",
+  "httpx==0.29.0",
+  "starlette==1.10.0",
+  "uvicorn==0.55.0",
+]
+
+[project.scripts]
+humanless-skyvern-bridge = "humanless_skyvern_bridge.__main__:main"
+
+[project.urls]
+Homepage = "https://usehumanless.com"
+Documentation = "https://usehumanless.com/docs"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/humanless_skyvern_bridge"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "examples", "tests", "README.md", "LICENSE", "pyproject.toml", "Dockerfile"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: hits the real Humanless API (set HUMANLESS_LIVE=1)"]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]

@@ -1,0 +1,37 @@
+{
+  "name": "humanless-stagehand",
+  "version": "0.1.0",
+  "description": "Stagehand (Browserbase) + Humanless: real inboxes, parsed OTP codes and TOTP 2FA for browser agents signing up on apps you own or are authorized to test.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ninety Nine Oranges <hello@usehumanless.com>",
+  "homepage": "https://usehumanless.com",
+  "keywords": ["stagehand", "browserbase", "humanless", "otp", "2fa", "totp", "email-verification", "browser-agent"],
+  "engines": { "node": ">=22.18.0" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:live": "HUMANLESS_LIVE=1 vitest run",
+    "example": "tsx examples/acme-signup.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "@browserbasehq/stagehand": "^4.5.0",
+    "humanless": "^0.1.1",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@browserbasehq/stagehand": "4.5.0",
+    "@types/node": "24.19.4",
+    "humanless": "0.1.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "zod": "4.6.6"
+  }
+}
