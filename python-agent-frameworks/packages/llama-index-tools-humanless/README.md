@@ -1,6 +1,6 @@
 # LlamaIndex Tools Integration: Humanless
 
-[Humanless](https://usehumanless.com) is identity for AI agents: email inboxes with parsed OTP codes and magic links, TOTP, authenticator import (QR / otpauth / setup key) and backup codes, so an agent can finish sign-up, login and 2FA on apps you own or are authorized to test.
+**Identity for AI agents.** [Humanless](https://usehumanless.com) gives agents email inboxes with parsed OTP codes and magic links, TOTP, authenticator import (QR / otpauth / setup key) and backup codes, so an agent can finish sign-up, login and 2FA on apps you own or are authorized to test.
 
 ```bash
 pip install llama-index-tools-humanless

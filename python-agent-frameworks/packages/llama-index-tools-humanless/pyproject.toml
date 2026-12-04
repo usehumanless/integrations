@@ -5,14 +5,14 @@ build-backend = "hatchling.build"
 [project]
 name = "llama-index-tools-humanless"
 version = "0.1.0"
-description = "llama-index tools humanless integration: identity for AI agents (email inboxes with parsed OTP codes/magic links, TOTP, authenticator import, backup codes)."
+description = "Identity for AI agents: Humanless tool spec for LlamaIndex (email inboxes with parsed OTP codes and magic links, TOTP, authenticator import and backup codes, for apps you own or are authorized to test)."
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
 maintainers = [{ name = "humanless" }]
-keywords = ["llama-index", "humanless", "ai-agent", "otp", "totp", "2fa", "tools"]
+keywords = ["llama-index", "ai-agents", "identity", "humanless", "otp", "totp", "2fa", "tools"]
 dependencies = [
   "llama-index-core>=0.13.0,<0.15",
   "humanless-agent-tools>=0.1.0,<0.2",
@@ -22,6 +22,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://usehumanless.com"
 Documentation = "https://usehumanless.com/docs"
+Source = "https://github.com/usehumanless/integrations/tree/main/python-agent-frameworks/packages/llama-index-tools-humanless"
 
 [tool.hatch.build.targets.sdist]
 include = ["llama_index/", "tests", "README.md", "LICENSE", "pyproject.toml"]

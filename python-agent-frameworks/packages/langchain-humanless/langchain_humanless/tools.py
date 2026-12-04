@@ -17,8 +17,10 @@ from humanless_agent_tools._schemas import (
     GetAuthenticatorCodeInput,
     GetTotpInput,
     IdentityInput,
+    ListAuthenticatorsInput,
     ListIdentitiesInput,
     StoreBackupCodesInput,
+    UseBackupCodeInput,
     WaitInput,
 )
 from langchain_core.callbacks import CallbackManagerForToolRun
@@ -87,7 +89,7 @@ class HumanlessListAuthenticatorsTool(HumanlessBaseTool):
 
     name: str = "list_authenticators"
     description: str = _d("list_authenticators")
-    args_schema: Optional[ArgsSchema] = IdentityInput
+    args_schema: Optional[ArgsSchema] = ListAuthenticatorsInput
 
 
 class HumanlessGetAuthenticatorCodeTool(HumanlessBaseTool):
@@ -111,7 +113,7 @@ class HumanlessUseBackupCodeTool(HumanlessBaseTool):
 
     name: str = "use_backup_code"
     description: str = _d("use_backup_code")
-    args_schema: Optional[ArgsSchema] = AuthenticatorInput
+    args_schema: Optional[ArgsSchema] = UseBackupCodeInput
 
 
 class HumanlessRevokeAuthenticatorTool(HumanlessBaseTool):

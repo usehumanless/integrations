@@ -1,6 +1,6 @@
 # Humanless for Python agent frameworks
 
-[Humanless](https://usehumanless.com) is identity for AI agents: email inboxes with parsed OTP codes and magic links, TOTP, authenticator import (QR / otpauth / setup key), backup codes, scoped per-agent keys and an audit log. This workspace holds four PyPI packages that wrap the [`humanless`](https://pypi.org/project/humanless/) Python SDK:
+**Identity for AI agents.** [Humanless](https://usehumanless.com) gives agents email inboxes with parsed OTP codes and magic links, TOTP, authenticator import (QR / otpauth / setup key), backup codes, scoped per-agent keys and an audit log. This workspace holds four PyPI packages that wrap the [`humanless`](https://pypi.org/project/humanless/) Python SDK:
 
 | Package | Import | Framework hook |
 |---|---|---|

@@ -161,3 +161,29 @@ def test_mint_sandbox_key_error():
     with httpx.Client(transport=httpx.MockTransport(handler)) as http, pytest.raises(HumanlessError) as e:
         mint_sandbox_key(base_url="https://api.test", http_client=http)
     assert e.value.code == "rate_limited"
+
+
+def test_create_passes_declared_platforms(api, client):
+    r = run(client, "create_verification_identity", channels=["email"], declared_platforms=["google"])
+    assert not r.is_error
+    method, path, body = api.requests[-1]
+    assert (method, path) == ("POST", "/v1/identities")
+    assert body["declared_platforms"] == ["google"]
+    assert r.data["declared_platforms"] == ["google"]
+
+
+def test_create_without_declared_platforms_omits_it(api, client):
+    run(client, "create_verification_identity", channels=["email"])
+    assert "declared_platforms" not in (api.requests[-1][2] or {})
+
+
+def test_declared_platforms_limits(client):
+    r = run(client, "create_verification_identity", declared_platforms=["a"] * 6)
+    assert r.is_error and "declared_platforms" in r.text
+
+
+def test_enroll_algorithm_any_case(api, client):
+    idn = run(client, "create_verification_identity").data
+    r = run(client, "enroll_authenticator", identity_id=idn["identity_id"], secret="JBSWY3DPEHPK3PXP", algorithm="sha-256")
+    assert not r.is_error, r.text
+    assert api.requests[-1][2]["algorithm"] == "SHA256"

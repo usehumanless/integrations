@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "humanless-agent-tools"
 version = "0.1.0"
-description = "Framework-agnostic Humanless tools for AI agents (email inboxes with parsed OTPs/magic links, TOTP, authenticator import, backup codes). Shared core of langchain-humanless, llama-index-tools-humanless and crewai-humanless."
+description = "Identity for AI agents: framework-agnostic Humanless tools (email inboxes with parsed OTP codes and magic links, TOTP, authenticator import and backup codes, for apps you own or are authorized to test). Shared core of langchain-humanless, llama-index-tools-humanless and crewai-humanless."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
-keywords = ["humanless", "ai-agent", "otp", "totp", "2fa", "magic-link", "email", "tools", "agents"]
+keywords = ["humanless", "ai-agents", "identity", "otp", "totp", "2fa", "magic-link", "email", "tools"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -32,6 +32,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://usehumanless.com"
 Documentation = "https://usehumanless.com/docs"
+Source = "https://github.com/usehumanless/integrations/tree/main/python-agent-frameworks/packages/humanless-agent-tools"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/humanless_agent_tools"]

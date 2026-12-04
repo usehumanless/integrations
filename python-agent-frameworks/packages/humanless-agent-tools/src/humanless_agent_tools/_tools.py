@@ -21,8 +21,10 @@ from ._schemas import (
     GetAuthenticatorCodeInput,
     GetTotpInput,
     IdentityInput,
+    ListAuthenticatorsInput,
     ListIdentitiesInput,
     StoreBackupCodesInput,
+    UseBackupCodeInput,
     WaitInput,
 )
 
@@ -86,7 +88,9 @@ def error_result(e: HumanlessError) -> ToolResult:
 
 
 def _create(c: HumanlessAgentClient, a: CreateIdentityInput) -> ToolResult:
-    idn = c.create_identity(a.channels, domain=a.domain, ttl_seconds=a.ttl_seconds)
+    idn = c.create_identity(
+        a.channels, domain=a.domain, ttl_seconds=a.ttl_seconds, declared_platforms=a.declared_platforms
+    )
     lines = [f"Created verification identity {idn['identity_id']} (expires {idn.get('expires_at')})."]
     if idn.get("email"):
         lines.append(f"Email: {idn['email']}")
@@ -165,7 +169,7 @@ def _enroll(c: HumanlessAgentClient, a: EnrollAuthenticatorInput) -> ToolResult:
     return ToolResult(text, r)
 
 
-def _list_auth(c: HumanlessAgentClient, a: IdentityInput) -> ToolResult:
+def _list_auth(c: HumanlessAgentClient, a: ListAuthenticatorsInput) -> ToolResult:
     items = c.list_authenticators(a.identity_id)
     lines = [
         f"{x['authenticator_id']} issuer={x.get('issuer') or '-'} label={x.get('label') or '-'} "
@@ -188,7 +192,7 @@ def _store_backup(c: HumanlessAgentClient, a: StoreBackupCodesInput) -> ToolResu
     return ToolResult(f"Stored {r['stored']} backup codes for authenticator {r['authenticator_id']}.", r)
 
 
-def _use_backup(c: HumanlessAgentClient, a: AuthenticatorInput) -> ToolResult:
+def _use_backup(c: HumanlessAgentClient, a: UseBackupCodeInput) -> ToolResult:
     r = c.use_backup_code(a.identity_id, a.authenticator_id)
     return ToolResult(
         f"Backup code: {r['code']} ({r['remaining']} unused codes left; this one is now marked used).", r
@@ -229,30 +233,34 @@ TOOLS: Dict[str, ToolDef] = {
             "create_verification_identity",
             "Create verification identity",
             "Create a disposable identity for testing sign-up, login or 2FA on an app you own or are authorized to "
-            'test. Returns an email address (channel "email") and/or a TOTP secret to enroll as an authenticator app '
-            '(channel "totp"). Each identity lives up to 24 hours (ttl_seconds). Use the returned identity_id with '
-            "wait_for_verification_code. Delete it with delete_verification_identity when finished.",
+            "test. Returns an email address (channel \"email\"), (channel \"sms\" is not available yet: SMS is coming "
+            "soon) and/or a TOTP secret to enroll as an authenticator app (channel \"totp\"). Each identity lives up to "
+            "24 hours (ttl_seconds). Use the returned identity_id with wait_for_verification_code. Delete it with "
+            "delete_verification_identity when finished. If the identity will receive codes from a major consumer "
+            "platform (Google, Apple, Microsoft, Meta, Amazon, ...) because it is the OWNER'S OWN account or test "
+            "account there, pass declared_platforms (e.g. [\"google\"]); otherwise those codes can pause the identity "
+            "pending an abuse review. Never declare accounts the owner is not entitled to use.",
             CreateIdentityInput,
             _create,
         ),
         ToolDef(
             "wait_for_verification_code",
             "Wait for verification code",
-            "Block until the next email arrives for an identity, then return the extracted OTP code and/or magic link "
-            '(shown as "OTP: <code>" / "Magic link: <url>"). Call it right after submitting the form that sends the '
-            "code; do not sleep first. Each message is returned once. If nothing arrives before the timeout the result "
-            "says so (not an error) and you can simply call again. Pass since_unix_ms (a time just before you "
-            "triggered the message) to also catch a message that arrived before you started waiting.",
+            "Block until the next email or SMS arrives for an identity, then return the extracted OTP code and/or "
+            "magic link (shown as \"OTP: <code>\" / \"Magic link: <url>\"). Call it right after submitting the form that "
+            "sends the code; do not sleep first. Each message is returned once. If nothing arrives before the timeout "
+            "the result says so (not an error) and you can simply call again. Pass since_unix_ms (a time just before "
+            "you triggered the message) to also catch a message that arrived before you started waiting.",
             WaitInput,
             _wait,
         ),
         ToolDef(
             "get_totp_code",
             "Get TOTP code",
-            'Return the current authenticator (TOTP) code for an identity created with the "totp" channel, and how many '
-            "seconds it stays valid. If seconds_remaining is very low, wait for it to roll over and call again. If the "
-            "identity has imported authenticators (enroll_authenticator), pass authenticator_id or issuer to get the "
-            "code of that one.",
+            "Return the current authenticator (TOTP) code for an identity created with the \"totp\" channel, and how "
+            "many seconds it stays valid. If seconds_remaining is very low, wait for it to roll over and call again. "
+            "If the identity has imported authenticators (enroll_authenticator), pass authenticator_id or issuer to "
+            "get the code of that one.",
             GetTotpInput,
             _totp,
             read_only=True,
@@ -260,7 +268,7 @@ TOOLS: Dict[str, ToolDef] = {
         ToolDef(
             "enroll_authenticator",
             "Enroll authenticator",
-            'Save a TOTP authenticator (the 2FA "authenticator app" setup) for an identity, on an account you own or '
+            "Save a TOTP authenticator (the 2FA \"authenticator app\" setup) for an identity, on an account you own or "
             "are authorized to test. Pass exactly one of: otpauth_uri (otpauth://totp/...), secret (the base32 setup "
             "key shown under \"can't scan the code?\", with optional issuer/label/digits/period/algorithm) or "
             "qr_image_base64 (a PNG/JPEG screenshot of the QR code, at most 2 MB). Returns authenticator_id and the "
@@ -275,7 +283,7 @@ TOOLS: Dict[str, ToolDef] = {
             "List authenticators",
             "List the authenticators enrolled on an identity (issuer, label, parameters, backup codes left). Never "
             "shows secrets.",
-            IdentityInput,
+            ListAuthenticatorsInput,
             _list_auth,
             read_only=True,
         ),
@@ -302,16 +310,16 @@ TOOLS: Dict[str, ToolDef] = {
             "Use backup code",
             "Take the next unused backup code of an authenticator and mark it used (each code is handed out once). "
             "Only use it when an authenticator code is not accepted or the site asks for a recovery code.",
-            AuthenticatorInput,
+            UseBackupCodeInput,
             _use_backup,
             sensitive=True,
         ),
         ToolDef(
             "revoke_authenticator",
             "Revoke authenticator",
-            "Remove an imported authenticator from an identity (e.g. one enrolled by mistake, or a duplicate that makes "
-            "issuer lookups ambiguous). Its secret and backup codes are destroyed and cannot be recovered. Safe to call "
-            "more than once. Turn 2FA off at the site first if the account must stay usable.",
+            "Remove an imported authenticator from an identity (e.g. one enrolled by mistake, or a duplicate that "
+            "makes issuer lookups ambiguous). Its secret and backup codes are destroyed and cannot be recovered. Safe "
+            "to call more than once. Turn 2FA off at the site first if the account must stay usable.",
             AuthenticatorInput,
             _revoke,
             destructive=True,
@@ -328,10 +336,10 @@ TOOLS: Dict[str, ToolDef] = {
         ToolDef(
             "list_identities",
             "List identities",
-            "List the identities this API key can use, newest first: email address, channels, status and expiry. Use "
-            "it to find an existing identity (for example one the account owner gave you) instead of creating a new "
-            "one. Pass include_ended to also see deleted/expired identities, and cursor (the previous next_cursor) for "
-            "the next page.",
+            "List the identities this API key can use, newest first: email address, phone, channels, status and "
+            "expiry. Use it to find an existing identity (for example one the account owner gave you) instead of "
+            "creating a new one. Pass include_ended to also see deleted/expired identities, and cursor (the previous "
+            "next_cursor) for the next page.",
             ListIdentitiesInput,
             _list_ids,
             read_only=True,

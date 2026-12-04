@@ -1,6 +1,6 @@
 # humanless-agent-tools
 
-Framework-agnostic tool definitions for [Humanless](https://usehumanless.com), identity for AI agents: email inboxes with parsed OTP codes and magic links, TOTP, authenticator import (QR / otpauth) and backup codes. It wraps the [`humanless`](https://pypi.org/project/humanless/) Python SDK and is the shared core of:
+**Identity for AI agents.** Framework-agnostic tool definitions for [Humanless](https://usehumanless.com): email inboxes with parsed OTP codes and magic links, TOTP, authenticator import (QR / otpauth) and backup codes. It wraps the [`humanless`](https://pypi.org/project/humanless/) Python SDK and is the shared core of:
 
 - [`langchain-humanless`](https://pypi.org/project/langchain-humanless/) (LangChain / LangGraph)
 - [`llama-index-tools-humanless`](https://pypi.org/project/llama-index-tools-humanless/) (LlamaIndex)

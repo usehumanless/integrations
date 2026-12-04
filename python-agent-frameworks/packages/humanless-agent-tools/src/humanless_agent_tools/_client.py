@@ -78,8 +78,21 @@ class HumanlessAgentClient:
 
     # ---- identities (SDK) -----------------------------------------------------------------------------------
     def create_identity(
-        self, channels: Sequence[str], *, domain: Optional[str] = None, ttl_seconds: Optional[int] = None
+        self,
+        channels: Sequence[str],
+        *,
+        domain: Optional[str] = None,
+        ttl_seconds: Optional[int] = None,
+        declared_platforms: Optional[Sequence[str]] = None,
     ) -> Dict[str, Any]:
+        if declared_platforms:
+            # humanless 0.1.x's create_identity has no declared_platforms parameter: same endpoint, raw body.
+            body: Dict[str, Any] = {"channels": list(channels), "declared_platforms": list(declared_platforms)}
+            if domain is not None:
+                body["domain"] = domain
+            if ttl_seconds is not None:
+                body["ttl_seconds"] = ttl_seconds
+            return dict(self._request("POST", "/v1/identities", body))
         return dict(self.hl.create_identity(list(channels), domain=domain, ttl_seconds=ttl_seconds))  # type: ignore[arg-type]
 
     def get_identity(self, identity_id: str) -> Dict[str, Any]:

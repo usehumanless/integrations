@@ -146,6 +146,8 @@ class FakeHumanlessAPI:
             "created_at": _iso(now),
             "ended_at": None,
         }
+        if body.get("declared_platforms"):
+            idn["declared_platforms"] = list(body["declared_platforms"])
         self.identities[iid] = idn
         return httpx.Response(201, json=idn)
 

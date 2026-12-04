@@ -63,8 +63,15 @@ class HumanlessToolSpec(BaseToolSpec):
         channels: Annotated[Optional[List[Literal["email", "totp"]]], D.channels] = None,
         ttl_seconds: Annotated[Optional[int], D.ttl_seconds] = None,
         domain: Annotated[Optional[str], D.domain] = None,
+        declared_platforms: Annotated[Optional[List[str]], D.declared_platforms] = None,
     ) -> str:
-        return self._call("create_verification_identity", channels=channels, ttl_seconds=ttl_seconds, domain=domain)
+        return self._call(
+            "create_verification_identity",
+            channels=channels,
+            ttl_seconds=ttl_seconds,
+            domain=domain,
+            declared_platforms=declared_platforms,
+        )
 
     def wait_for_verification_code(
         self,
@@ -97,7 +104,7 @@ class HumanlessToolSpec(BaseToolSpec):
         qr_image_base64: Annotated[Optional[str], D.qr_image_base64] = None,
         issuer: Annotated[Optional[str], D.issuer] = None,
         label: Annotated[Optional[str], D.label] = None,
-        algorithm: Annotated[Optional[Literal["SHA1", "SHA256", "SHA512"]], D.algorithm] = None,
+        algorithm: Annotated[Optional[str], D.algorithm] = None,
         digits: Annotated[Optional[Literal[6, 8]], D.digits] = None,
         period: Annotated[Optional[int], D.period] = None,
     ) -> str:
@@ -114,14 +121,14 @@ class HumanlessToolSpec(BaseToolSpec):
             period=period,
         )
 
-    def list_authenticators(self, identity_id: Annotated[str, D.identity_id_auth]) -> str:
+    def list_authenticators(self, identity_id: Annotated[str, D.identity_id_list]) -> str:
         return self._call("list_authenticators", identity_id=identity_id)
 
     def get_authenticator_code(
         self,
         identity_id: Annotated[str, D.identity_id_auth],
-        authenticator_id: Annotated[Optional[str], D.authenticator_id] = None,
-        issuer: Annotated[Optional[str], D.issuer_pick] = None,
+        authenticator_id: Annotated[Optional[str], D.authenticator_id_any] = None,
+        issuer: Annotated[Optional[str], D.issuer_alt] = None,
     ) -> str:
         return self._call(
             "get_authenticator_code", identity_id=identity_id, authenticator_id=authenticator_id, issuer=issuer
@@ -130,7 +137,7 @@ class HumanlessToolSpec(BaseToolSpec):
     def store_backup_codes(
         self,
         identity_id: Annotated[str, D.identity_id_auth],
-        authenticator_id: Annotated[str, D.authenticator_id],
+        authenticator_id: Annotated[str, D.authenticator_id_enrolled],
         codes: Annotated[List[str], D.codes],
     ) -> str:
         return self._call("store_backup_codes", identity_id=identity_id, authenticator_id=authenticator_id, codes=codes)
@@ -138,14 +145,14 @@ class HumanlessToolSpec(BaseToolSpec):
     def use_backup_code(
         self,
         identity_id: Annotated[str, D.identity_id_auth],
-        authenticator_id: Annotated[str, D.authenticator_id],
+        authenticator_id: Annotated[str, D.authenticator_id_listed],
     ) -> str:
         return self._call("use_backup_code", identity_id=identity_id, authenticator_id=authenticator_id)
 
     def revoke_authenticator(
         self,
         identity_id: Annotated[str, D.identity_id_auth],
-        authenticator_id: Annotated[str, D.authenticator_id],
+        authenticator_id: Annotated[str, D.authenticator_id_any],
     ) -> str:
         return self._call("revoke_authenticator", identity_id=identity_id, authenticator_id=authenticator_id)
 

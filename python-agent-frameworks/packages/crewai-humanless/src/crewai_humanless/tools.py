@@ -16,8 +16,10 @@ from humanless_agent_tools._schemas import (
     GetAuthenticatorCodeInput,
     GetTotpInput,
     IdentityInput,
+    ListAuthenticatorsInput,
     ListIdentitiesInput,
     StoreBackupCodesInput,
+    UseBackupCodeInput,
     WaitInput,
 )
 from pydantic import BaseModel, Field, PrivateAttr
@@ -104,7 +106,7 @@ class HumanlessEnrollAuthenticatorTool(HumanlessBaseTool):
 class HumanlessListAuthenticatorsTool(HumanlessBaseTool):
     name: str = "list_authenticators"
     description: str = _d("list_authenticators")
-    args_schema: Type[BaseModel] = IdentityInput
+    args_schema: Type[BaseModel] = ListAuthenticatorsInput
 
 
 class HumanlessGetAuthenticatorCodeTool(HumanlessBaseTool):
@@ -123,7 +125,7 @@ class HumanlessStoreBackupCodesTool(HumanlessBaseTool):
 class HumanlessUseBackupCodeTool(HumanlessBaseTool):
     name: str = "use_backup_code"
     description: str = _d("use_backup_code")
-    args_schema: Type[BaseModel] = AuthenticatorInput
+    args_schema: Type[BaseModel] = UseBackupCodeInput
     keep_across_turns: bool = False  # the code is a secret
 
 

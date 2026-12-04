@@ -1,6 +1,6 @@
 # langchain-humanless
 
-[Humanless](https://usehumanless.com) tools for LangChain and LangGraph agents: identity for AI agents. Give an agent its own email inbox (OTP codes and magic links parsed for it), TOTP, authenticator import (QR / otpauth / setup key) and backup codes, so it can finish sign-up, login and 2FA on apps you own or are authorized to test.
+**Identity for AI agents.** [Humanless](https://usehumanless.com) tools for LangChain and LangGraph agents. Give an agent its own email inbox (OTP codes and magic links parsed for it), TOTP, authenticator import (QR / otpauth / setup key) and backup codes, so it can finish sign-up, login and 2FA on apps you own or are authorized to test.
 
 ```bash
 pip install -U langchain-humanless
