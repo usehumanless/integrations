@@ -1,0 +1,43 @@
+# Dev workspace for the Humanless Python agent-framework integrations. Not a published package.
+[project]
+name = "humanless-python-agent-frameworks-dev"
+version = "0.0.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "humanless-agent-tools",
+  "langchain-humanless",
+  "llama-index-tools-humanless",
+  "crewai-humanless",
+]
+
+[dependency-groups]
+dev = [
+  # Exact pins: the framework versions these packages were built and tested against.
+  "humanless==0.1.1",
+  "langchain-core==1.9.0",
+  "langchain-tests==1.2.0",
+  "llama-index-core==0.14.26",
+  "crewai==1.15.49",
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
+  "build==1.6.1",
+  "twine==7.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+humanless-agent-tools = { workspace = true }
+langchain-humanless = { workspace = true }
+llama-index-tools-humanless = { workspace = true }
+crewai-humanless = { workspace = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: hits the real Humanless API with a free sandbox key (set HUMANLESS_LIVE=1)"]
+addopts = "--import-mode=importlib"

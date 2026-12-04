@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crewai-humanless"
+version = "0.1.0"
+description = "CrewAI tools for Humanless: identity for AI agents (email inboxes with parsed OTP codes/magic links, TOTP, authenticator import, backup codes)."
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
+keywords = ["crewai", "crewai-tools", "humanless", "ai-agent", "otp", "totp", "2fa", "tools"]
+dependencies = [
+  "crewai>=1.0.0,<2.0.0",
+  "humanless-agent-tools>=0.1.0,<0.2",
+  "humanless>=0.1.1,<0.2",
+  "pydantic>=2.7,<3",
+]
+
+[project.urls]
+Homepage = "https://usehumanless.com"
+Documentation = "https://usehumanless.com/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crewai_humanless"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/crewai_humanless", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.uv.sources]
+humanless-agent-tools = { workspace = true }

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-humanless"
+version = "0.1.0"
+description = "LangChain integration for Humanless: identity for AI agents (email inboxes with parsed OTP codes/magic links, TOTP, authenticator import, backup codes)."
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
+keywords = ["langchain", "langgraph", "humanless", "ai-agent", "otp", "totp", "2fa", "tools"]
+dependencies = [
+  "langchain-core>=1.0.0,<2.0.0",
+  "humanless-agent-tools>=0.1.0,<0.2",
+  "humanless>=0.1.1,<0.2",
+  "pydantic>=2.7,<3",
+]
+
+[project.urls]
+Homepage = "https://usehumanless.com"
+Documentation = "https://usehumanless.com/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_humanless"]
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_humanless", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: hits the real Humanless API with a free sandbox key (set HUMANLESS_LIVE=1)"]
+
+[tool.uv.sources]
+humanless-agent-tools = { workspace = true }

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "humanless-agent-tools"
+version = "0.1.0"
+description = "Framework-agnostic Humanless tools for AI agents (email inboxes with parsed OTPs/magic links, TOTP, authenticator import, backup codes). Shared core of langchain-humanless, llama-index-tools-humanless and crewai-humanless."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
+keywords = ["humanless", "ai-agent", "otp", "totp", "2fa", "magic-link", "email", "tools", "agents"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+  "Typing :: Typed",
+]
+dependencies = [
+  "humanless>=0.1.1,<0.2",
+  "httpx>=0.24,<1",
+  "pydantic>=2.7,<3",
+]
+
+[project.urls]
+Homepage = "https://usehumanless.com"
+Documentation = "https://usehumanless.com/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/humanless_agent_tools"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/humanless_agent_tools", "tests", "README.md", "LICENSE", "pyproject.toml"]
