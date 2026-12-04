@@ -56,7 +56,7 @@ def scripted_model() -> FunctionModel:
         if os.environ.get("DEBUG_SCRIPT"):
             print(f"[turn {n}] {last[:300]!r}")
         if n == 0:
-            call = ToolCallPart("create_inbox", {})
+            call = ToolCallPart("create_verification_identity", {})
         elif n == 1:
             state["inbox"] = json.loads(last)
             call = ToolCallPart("python", {"code": (
@@ -67,7 +67,7 @@ def scripted_model() -> FunctionModel:
             )})
         elif n == 2:
             assert "Check your inbox" in last, last
-            call = ToolCallPart("wait_for_email_code", {"identity_id": state["inbox"]["identity_id"], "timeout_seconds": 60})
+            call = ToolCallPart("wait_for_verification_code", {"identity_id": state["inbox"]["identity_id"], "timeout_seconds": 60})
         elif n == 3:
             state["code"] = json.loads(last)["code"]
             call = ToolCallPart("python", {"code": (

@@ -19,8 +19,8 @@ from humanless_browser_use import SYSTEM_HINT, HumanlessActions, create_sandbox_
 DEMO_URL = "https://api.usehumanless.com/demo/acme"
 
 TASK = f"""Go to {DEMO_URL} and create an Acme account.
-1. Call create_inbox and sign up with the email it returns.
-2. After submitting, call wait_for_email_code with the identity_id and enter the code.
+1. Call create_verification_identity and sign up with the email it returns.
+2. After submitting, call wait_for_verification_code with the identity_id and enter the code.
 3. On the "Turn on two-factor authentication" page, read the otpauth:// URI shown on the page, call
    enroll_authenticator with it, and enter the code it returns (if seconds_remaining is under 5, call
    get_authenticator_code for a fresh one first).
@@ -43,7 +43,7 @@ async def main() -> None:
         history = await agent.run(max_steps=25)
         print(history.final_result())
     finally:
-        await humanless.cleanup()  # delete every inbox the agent created
+        await humanless.cleanup()  # delete every identity the agent created
 
 
 if __name__ == "__main__":

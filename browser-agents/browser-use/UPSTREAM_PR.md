@@ -6,10 +6,12 @@
 An example that registers [Humanless](https://usehumanless.com) as browser-use 1.0 custom actions
 (`@tools.action(...)` on `Tools`) so the agent can finish a sign-up on its own:
 
-- `create_inbox` → a real email address for the sign-up form
-- `wait_for_email_code` / `wait_for_magic_link` → the parsed OTP / link, push-based (no inbox scraping)
+- `create_verification_identity` → a real email address for the sign-up form
+- `wait_for_verification_code` → the parsed OTP code and/or magic link, push-based (no inbox scraping)
 - `enroll_authenticator` → imports the site's 2FA from the `otpauth://` URI or setup key and returns the TOTP code
-- `get_authenticator_code`, `delete_inbox`
+- `get_authenticator_code`, `delete_verification_identity`
+
+Names and descriptions match the Humanless MCP server's tools.
 
 It runs against a public demo app (`https://api.usehumanless.com/demo/acme`) with a free 1-hour sandbox key
 (`POST https://api.usehumanless.com/v1/sandbox/keys`, no sign-up), so reviewers can try it without an account.

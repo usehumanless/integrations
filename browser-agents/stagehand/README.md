@@ -1,8 +1,8 @@
 # humanless-stagehand
 
-[Stagehand](https://github.com/browserbase/stagehand) v4 + [Humanless](https://usehumanless.com): sign-up flows that
-need a real inbox, an emailed code and TOTP 2FA, driven by Stagehand's `act()` / `extract()` with Humanless supplying
-the email address and the codes.
+Identity for AI agents: [Stagehand](https://github.com/browserbase/stagehand) v4 + [Humanless](https://usehumanless.com)
+for sign-up and login flows that need a real inbox, an emailed code or magic link and TOTP 2FA, on apps you own or are
+authorized to test. Stagehand's `act()` / `extract()` drive the page; Humanless supplies the email address and the codes.
 
 > **Use policy.** Use Humanless only for apps and accounts you own or are authorized to use or test. Never create
 > bulk or fake accounts, and never use it to get around someone else's verification.
@@ -61,6 +61,11 @@ your own for your app).
 `HumanlessKit` methods: `createInbox()`, `waitForEmailCode(id, {since, timeoutSeconds})`,
 `waitForMagicLink(id, ...)`, `enrollAuthenticator(id, {otpauthUri} | {secret})`, `getAuthenticatorCode(id, authId)`,
 `freshAuthenticatorCode(id, authId)`, `deleteInbox(id)`, `cleanup()`; plus `createSandboxKey()`.
+
+These are plain TypeScript helpers, not LLM tools. If you give a model Humanless tools directly (MCP at
+`https://api.usehumanless.com/mcp`, or `@usehumanless/ai-tools`), the same operations are called
+`create_verification_identity`, `wait_for_verification_code`, `enroll_authenticator`, `get_authenticator_code` and
+`delete_verification_identity`.
 
 ## Run the example
 

@@ -1,9 +1,10 @@
 # humanless-skyvern-bridge
 
-A tiny HTTP service that implements [Skyvern](https://github.com/Skyvern-AI/skyvern)'s `totp_url` (2FA / verification
+Identity for AI agents: a tiny HTTP service that implements [Skyvern](https://github.com/Skyvern-AI/skyvern)'s `totp_url` (2FA / verification
 code webhook) contract on top of [Humanless](https://usehumanless.com). Point a Skyvern task or workflow at it and
 Skyvern gets the code emailed to a Humanless inbox, a magic link, or the current code of an authenticator you
-imported into Humanless, without you forwarding emails or storing TOTP secrets in Skyvern.
+imported into Humanless, without you forwarding emails or storing TOTP secrets in Skyvern. For apps you own or are
+authorized to test.
 
 > **Use policy.** Use Humanless only for apps and accounts you own or are authorized to use or test. Never create
 > bulk or fake accounts, and never use it to get around someone else's verification.

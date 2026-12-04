@@ -1,11 +1,11 @@
 # Humanless for browser agents
 
-Runnable templates that give browser agents a real inbox, parsed email codes / magic links and TOTP 2FA through
-[Humanless](https://usehumanless.com):
+Identity for AI agents: runnable templates that give browser agents a real inbox, parsed email codes / magic links
+and TOTP 2FA through [Humanless](https://usehumanless.com), for apps you own or are authorized to test:
 
 | folder | framework | what | package |
 | --- | --- | --- | --- |
-| [`browser-use/`](browser-use) | browser-use 1.0 (Python) | Humanless as `@tools.action` custom actions | `humanless-browser-use` (PyPI) |
+| [`browser-use/`](browser-use) | browser-use 1.0 (Python) | Humanless as `@tools.action` custom actions (MCP tool names) | `humanless-browser-use` (PyPI) |
 | [`stagehand/`](stagehand) | Stagehand v4 (TypeScript) | `HumanlessKit` + `signUpWithHumanless` flow with `act`/`extract` | `humanless-stagehand` (npm) |
 | [`skyvern-bridge/`](skyvern-bridge) | Skyvern | HTTP bridge implementing Skyvern's `totp_url` contract | `humanless-skyvern-bridge` (PyPI) |
 

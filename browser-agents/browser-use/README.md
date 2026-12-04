@@ -1,8 +1,9 @@
 # humanless-browser-use
 
-[Humanless](https://usehumanless.com) custom actions for [browser-use](https://github.com/browser-use/browser-use) 1.0.
-Your browser agent gets a real email inbox, parsed OTP codes and magic links, and TOTP 2FA (import a site's
-authenticator from its QR / `otpauth://` URI / setup key), so it can finish sign-up and login flows on its own.
+Identity for AI agents: [Humanless](https://usehumanless.com) custom actions for
+[browser-use](https://github.com/browser-use/browser-use) 1.0. Your browser agent gets a real email inbox, parsed OTP
+codes and magic links, and TOTP 2FA (import a site's authenticator from its `otpauth://` URI or setup key), so it can
+finish sign-up and login flows on apps you own or are authorized to test.
 
 > **Use policy.** Use Humanless only for apps and accounts you own or are authorized to use or test. Never create
 > bulk or fake accounts, and never use it to get around someone else's verification.
@@ -24,16 +25,20 @@ curl -X POST https://api.usehumanless.com/v1/sandbox/keys   # email/TOTP only; r
 ## How it plugs into browser-use
 
 browser-use 1.0 custom tools are plain functions registered with `@tools.action('description')` on a `Tools`
-object passed to `Agent(tools=...)`. `HumanlessActions.register(tools)` adds six of them:
+object passed to `Agent(tools=...)`. `HumanlessActions.register(tools)` adds five of them. Names, descriptions and
+parameter descriptions are the same as the Humanless MCP server's tools (`https://api.usehumanless.com/mcp`), so an
+agent sees the same tools either way:
 
 | action | what the model gets |
 | --- | --- |
-| `create_inbox(ttl_seconds?)` | `{identity_id, email, expires_at}` |
-| `wait_for_email_code(identity_id, timeout_seconds=90)` | `{code, sender, subject}` (or `{error}` on timeout) |
-| `wait_for_magic_link(identity_id, timeout_seconds=90)` | `{url, sender, subject}` |
+| `create_verification_identity(channels?, ttl_seconds?, declared_platforms?)` | `{identity_id, email, expires_at, totp_secret?}` |
+| `wait_for_verification_code(identity_id, channel="any", timeout_seconds=30, since_unix_ms?)` | `{status: "received", code?, url?, sender, subject, received_at}` or `{status: "timeout", message}` |
 | `enroll_authenticator(identity_id, otpauth_uri? \| secret?)` | `{authenticator_id, code, seconds_remaining, warning}` |
-| `get_authenticator_code(identity_id, authenticator_id)` | `{code, seconds_remaining, next_code?}` |
-| `delete_inbox(identity_id)` | `{identity_id, status}` |
+| `get_authenticator_code(identity_id, authenticator_id? \| issuer?)` | `{code, seconds_remaining, next_code?}` |
+| `delete_verification_identity(identity_id)` | `{identity_id, status}` |
+
+`wait_for_verification_code` returns whatever the next message holds: an OTP code, a magic link (`url`), or both.
+Channels are `email` and `totp`; SMS is not exposed (coming soon).
 
 ```python
 from browser_use import Agent, Browser, Tools
@@ -52,7 +57,7 @@ agent = Agent(
 try:
     history = await agent.run()
 finally:
-    await humanless.cleanup()              # deletes every inbox the agent created
+    await humanless.cleanup()              # deletes every identity the agent created
 ```
 
 ## Run the example
@@ -63,7 +68,7 @@ LLM=openai:<model> OPENAI_API_KEY=... uv run python examples/acme_signup.py
 ```
 
 Without `HUMANLESS_API_KEY` the example mints a sandbox key. The agent opens the Acme demo app, signs up with a fresh
-inbox, waits for the emailed code, reads the `otpauth://` URI on the 2FA page, imports it and types the TOTP code.
+identity, waits for the emailed code, reads the `otpauth://` URI on the 2FA page, imports it and types the TOTP code.
 
 ## Tests
 
@@ -78,15 +83,8 @@ Pydantic AI `FunctionModel` (browser-use 1.0 accepts any Pydantic AI model), so 
 Humanless actions through the agent's own tool loop and drives the page through the agent's Python REPL, as an LLM
 would.
 
-## Publish (not done yet)
-
-```bash
-uv build
-uv publish            # PyPI name: humanless-browser-use (available as of 2026-12-04)
-```
-
 ## Notes
 
 - Requires Python 3.11-3.14 (browser-use 1.0.9). Pinned: `browser-use==1.0.9`, `humanless==0.1.1`, `httpx==0.29.0`.
 - The authenticator routes are called over REST directly because the `humanless` 0.1.1 Python SDK does not expose them yet.
-- An imported authenticator lives only as long as its inbox: don't leave 2FA on at a site you need to sign in to later.
+- An imported authenticator lives only as long as its identity: don't leave 2FA on at a site you need to sign in to later.

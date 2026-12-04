@@ -1,17 +1,38 @@
 {
   "name": "humanless-stagehand",
   "version": "0.1.0",
-  "description": "Stagehand (Browserbase) + Humanless: real inboxes, parsed OTP codes and TOTP 2FA for browser agents signing up on apps you own or are authorized to test.",
+  "description": "Identity for AI agents: Stagehand (Browserbase) + Humanless. Real inboxes, parsed OTP codes and magic links, and TOTP 2FA for browser agents on apps you own or are authorized to test.",
   "type": "module",
   "license": "MIT",
   "author": "Ninety Nine Oranges <hello@usehumanless.com>",
   "homepage": "https://usehumanless.com",
-  "keywords": ["stagehand", "browserbase", "humanless", "otp", "2fa", "totp", "email-verification", "browser-agent"],
-  "engines": { "node": ">=22.18.0" },
-  "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  "keywords": [
+    "identity",
+    "ai-agents",
+    "identity for ai agents",
+    "stagehand",
+    "browserbase",
+    "humanless",
+    "otp",
+    "2fa",
+    "totp",
+    "email-verification",
+    "browser-agent"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
   },
-  "files": ["dist", "README.md", "LICENSE"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
@@ -33,5 +54,10 @@
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "zod": "4.6.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usehumanless/integrations.git",
+    "directory": "browser-agents/stagehand"
   }
 }

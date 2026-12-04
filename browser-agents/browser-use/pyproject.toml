@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "humanless-browser-use"
 version = "0.1.0"
-description = "Humanless custom actions for browser-use 1.0: give a browser agent a real inbox, parsed OTP codes and TOTP 2FA for apps you own or are authorized to test."
+description = "Identity for AI agents: Humanless custom actions for browser-use 1.0. A real email inbox, parsed OTP codes and magic links, and TOTP 2FA for apps you own or are authorized to test."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 license = "MIT"
 authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
-keywords = ["browser-use", "humanless", "otp", "2fa", "totp", "email-verification", "ai-agent", "qa"]
+keywords = ["identity", "ai-agents", "identity for ai agents", "browser-use", "humanless", "otp", "2fa", "totp", "email-verification", "ai-agent", "qa"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -26,6 +26,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://usehumanless.com"
 Documentation = "https://usehumanless.com/docs"
+Source = "https://github.com/usehumanless/integrations/tree/main/browser-agents/browser-use"
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
