@@ -1,3 +1,9 @@
+> **Status (2026-12-04): not opened.** browser-use's contribution guide
+> (https://docs.browser-use.com/development/contribution-guide) and its AGENTS.md say "Don't add example files to show
+> off a feature", and its `examples/` folder now holds only `simple.py`. Its docs integrations pages
+> (browser-use/sdk) are written by the browser-use team. Ask the maintainers (GitHub issue or Discord) whether they
+> want a third-party integration page before opening anything.
+
 # PR: browser-use examples — sign-up with email OTP + TOTP 2FA via Humanless custom actions
 
 **Target:** `browser-use/browser-use` → `examples/custom-functions/humanless_signup.py` (or the templates list)

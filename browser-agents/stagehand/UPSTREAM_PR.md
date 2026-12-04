@@ -1,3 +1,7 @@
+> **Status (2026-12-04): opened as https://github.com/browserbase/templates/pull/113** with a smaller template,
+> `typescript/humanless-email-login` (email OTP and magic-link sign-in, no 2FA). Its source is in
+> [`templates/humanless-email-login`](templates/humanless-email-login).
+
 # PR: browserbase/templates — "Stagehand + Humanless: sign-up with email OTP and TOTP 2FA" (TypeScript)
 
 **Target:** `browserbase/templates` → new template `typescript/humanless-signup-2fa`

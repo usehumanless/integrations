@@ -1,3 +1,8 @@
+> **Status (2026-12-04): not opened.** Skyvern's CONTRIBUTING.md says enhancement suggestions, "including
+> completely new features", are tracked as GitHub issues, so the first step is an issue proposing the docs page; open
+> the PR only if maintainers agree. Its Legal Notice also asks contributors to confirm they authored 100% of the
+> content.
+
 # PR: Skyvern docs — Integrations: "Humanless (2FA / verification codes via totp_url)"
 
 **Target:** `Skyvern-AI/skyvern` → `docs/integrations/humanless.mdx` (+ link from the 2FA / TOTP page)
