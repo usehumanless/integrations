@@ -32,13 +32,13 @@ describe("Vercel AI SDK", () => {
     const model = new MockLanguageModelV4({
       doGenerate: [
         {
-          content: [{ type: "tool-call", toolCallId: "c1", toolName: "create_identity", input: JSON.stringify({ channels: ["email"] }) }],
+          content: [{ type: "tool-call", toolCallId: "c1", toolName: "create_verification_identity", input: JSON.stringify({ channels: ["email"] }) }],
           finishReason: { unified: "tool-calls", raw: "tool_calls" },
           usage,
           warnings: [],
         },
         {
-          content: [{ type: "tool-call", toolCallId: "c2", toolName: "wait_for_code", input: JSON.stringify({ identity_id: "idn_123" }) }],
+          content: [{ type: "tool-call", toolCallId: "c2", toolName: "wait_for_verification_code", input: JSON.stringify({ identity_id: "idn_123" }) }],
           finishReason: { unified: "tool-calls", raw: "tool_calls" },
           usage,
           warnings: [],
@@ -65,9 +65,9 @@ describe("Mastra", () => {
   it("executes and validates input", async () => {
     const api = routes();
     const tools = humanlessMastraTools(opts(api.fetch));
-    const r = await tools.wait_for_code!.execute!({ identity_id: "idn_123" } as never, {} as never);
+    const r = await tools.wait_for_verification_code!.execute!({ identity_id: "idn_123" } as never, {} as never);
     expect(r).toMatchObject({ ok: true, code: "482913" });
-    const bad = (await tools.wait_for_code!.execute!({ timeout_seconds: "soon" } as never, {} as never)) as { error?: unknown };
+    const bad = (await tools.wait_for_verification_code!.execute!({ timeout_seconds: "soon" } as never, {} as never)) as { error?: unknown };
     expect(bad.error).toBeTruthy();
     expect(api.calls).toHaveLength(1);
   });
@@ -88,10 +88,10 @@ describe("OpenAI Agents SDK", () => {
 
   it("invokes with JSON arguments (nulls for omitted optionals)", async () => {
     const api = routes();
-    const t = humanlessAgentTools(opts(api.fetch)).find((x) => x.name === "create_identity")!;
-    const out = await t.invoke(new RunContext(), JSON.stringify({ channels: null, ttl_seconds: null }));
+    const t = humanlessAgentTools(opts(api.fetch)).find((x) => x.name === "create_verification_identity")!;
+    const out = await t.invoke(new RunContext(), JSON.stringify({ channels: null, ttl_seconds: null, domain: null, declared_platforms: null }));
     expect(JSON.parse(out as string)).toMatchObject({ ok: true, identity_id: "idn_123" });
-    expect(api.calls[0].body).toEqual({});
+    expect(api.calls[0].body).toEqual({ channels: ["email"] });
   });
 
   it("runs inside an Agent run loop", async () => {
@@ -102,7 +102,7 @@ describe("OpenAI Agents SDK", () => {
         turn++;
         const output =
           turn === 1
-            ? [{ type: "function_call" as const, callId: "c1", name: "create_identity", arguments: JSON.stringify({ channels: ["email"], ttl_seconds: null }), status: "completed" as const }]
+            ? [{ type: "function_call" as const, callId: "c1", name: "create_verification_identity", arguments: JSON.stringify({ channels: ["email"], ttl_seconds: null, domain: null, declared_platforms: null }), status: "completed" as const }]
             : [{ type: "message" as const, role: "assistant" as const, status: "completed" as const, content: [{ type: "output_text" as const, text: "created" }] }];
         return { usage: new Usage(), output, responseId: `r${turn}` };
       },

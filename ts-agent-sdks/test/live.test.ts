@@ -42,7 +42,7 @@ describe.skipIf(!live)("live: sandbox key + demo Acme app", () => {
     const oaCall = async (name: string, args: Record<string, unknown>) => JSON.parse((await oa[name].invoke(ctx, JSON.stringify(args))) as string);
     const aiOpts = { toolCallId: "live", messages: [], context: {} } as never;
 
-    const created = (await ai.create_identity!.execute!({ channels: ["email"] }, aiOpts)) as Record<string, any>;
+    const created = (await ai.create_verification_identity!.execute!({ channels: ["email"] }, aiOpts)) as Record<string, any>;
     expect(created.ok, JSON.stringify(created)).toBe(true);
     const identityId = created.identity_id as string;
     const email = created.email as string;
@@ -51,7 +51,7 @@ describe.skipIf(!live)("live: sandbox key + demo Acme app", () => {
       const since = created.now_ms as number;
       const page1 = await acme("signup", { email });
       expect(page1).toContain("Check your inbox");
-      const got = (await ai.wait_for_code!.execute!({ identity_id: identityId, timeout_seconds: 60, since_ms: since }, aiOpts)) as Record<string, any>;
+      const got = (await ai.wait_for_verification_code!.execute!({ identity_id: identityId, timeout_seconds: 60, since_unix_ms: since }, aiOpts)) as Record<string, any>;
       expect(got.ok, JSON.stringify(got)).toBe(true);
       expect(got.code).toMatch(/^\d{6}$/);
 
@@ -72,11 +72,11 @@ describe.skipIf(!live)("live: sandbox key + demo Acme app", () => {
       expect(page3).toContain("You're all set");
 
       // 4. It shows up in list_identities.
-      const list = await oaCall("list_identities", { status: null, limit: 10, cursor: null });
+      const list = await oaCall("list_identities", { include_ended: null, limit: 10, cursor: null });
       expect(list.ok).toBe(true);
       expect(list.identities.map((i: { identity_id: string }) => i.identity_id)).toContain(identityId);
     } finally {
-      const del = await oaCall("delete_identity", { identity_id: identityId });
+      const del = await oaCall("delete_verification_identity", { identity_id: identityId });
       expect(del).toMatchObject({ ok: true, status: "deleted" });
     }
   });

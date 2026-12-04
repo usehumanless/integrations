@@ -1,9 +1,12 @@
 {
   "name": "@usehumanless/ai-tools",
   "version": "0.1.0",
-  "description": "Ready-made Humanless tools (disposable email inboxes with parsed OTP codes/magic links, TOTP and authenticator import) for the Vercel AI SDK, Mastra and the OpenAI Agents SDK. For apps and accounts you own or are authorized to test.",
+  "description": "Identity for AI agents: Humanless tools (disposable email inboxes with parsed OTP codes and magic links, TOTP and authenticator import) for the Vercel AI SDK, Mastra and the OpenAI Agents SDK. For apps you own or are authorized to test.",
   "keywords": [
     "humanless",
+    "mcp",
+    "ai-agents",
+    "identity",
     "ai-sdk",
     "vercel-ai",
     "mastra",
@@ -91,5 +94,13 @@
   "publishConfig": {
     "access": "public"
   },
-  "main": "./dist/index.js"
+  "main": "./dist/index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usehumanless/integrations.git",
+    "directory": "ts-agent-sdks"
+  },
+  "bugs": {
+    "url": "https://github.com/usehumanless/integrations/issues"
+  }
 }

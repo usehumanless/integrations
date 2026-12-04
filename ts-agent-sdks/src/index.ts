@@ -7,8 +7,11 @@
  *
  * This entry point has no framework imports: it exposes the framework-agnostic definitions.
  */
+export { MCP_TOOLS } from "./mcp-tools.js";
 export {
   TOOL_NAMES,
+  WAIT_DEFAULT_TIMEOUT_S,
+  WAIT_MAX_TIMEOUT_S,
   createHumanlessToolDefs,
   errorResult,
   type HumanlessClientLike,
