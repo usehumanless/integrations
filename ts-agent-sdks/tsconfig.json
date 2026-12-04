@@ -8,7 +8,21 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@usehumanless/ai-tools": [
+        "./src/index.ts"
+      ],
+      "@usehumanless/ai-tools/*": [
+        "./src/*.ts"
+      ]
+    }
   },
-  "include": ["src", "test", "examples"]
+  "include": [
+    "src",
+    "test",
+    "examples"
+  ]
 }
