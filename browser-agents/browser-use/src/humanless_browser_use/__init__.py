@@ -6,6 +6,7 @@
     tools = Tools()
     humanless = HumanlessActions()          # reads HUMANLESS_API_KEY
     humanless.register(tools)               # adds create_verification_identity, wait_for_verification_code, ...
+                                            # (saved_logins=True also adds save_login / get_login)
     try:
         await Agent(task, llm=..., browser=Browser('chromium'), tools=tools).run()
     finally:
@@ -14,7 +15,28 @@
 Use Humanless only for apps and accounts you own or are authorized to use or test.
 """
 
-from ._actions import ACTION_NAMES, DESCRIPTIONS, SYSTEM_HINT, HumanlessActions, create_sandbox_key
+from ._actions import (
+    ACTION_NAMES,
+    DESCRIPTIONS,
+    SAVED_LOGIN_ACTION_NAMES,
+    SAVED_LOGIN_DESCRIPTIONS,
+    SAVED_LOGINS_HINT,
+    SYSTEM_HINT,
+    HumanlessActions,
+    create_sandbox_key,
+    devtools_url,
+)
 
-__all__ = ["ACTION_NAMES", "DESCRIPTIONS", "SYSTEM_HINT", "HumanlessActions", "create_sandbox_key", "__version__"]
+__all__ = [
+    "ACTION_NAMES",
+    "DESCRIPTIONS",
+    "SAVED_LOGIN_ACTION_NAMES",
+    "SAVED_LOGIN_DESCRIPTIONS",
+    "SAVED_LOGINS_HINT",
+    "SYSTEM_HINT",
+    "HumanlessActions",
+    "create_sandbox_key",
+    "devtools_url",
+    "__version__",
+]
 __version__ = "0.1.0"
