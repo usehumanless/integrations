@@ -70,6 +70,32 @@ LLM=openai:<model> OPENAI_API_KEY=... uv run python examples/acme_signup.py
 Without `HUMANLESS_API_KEY` the example mints a sandbox key. The agent opens the Acme demo app, signs up with a fresh
 identity, waits for the emailed code, reads the `otpauth://` URI on the 2FA page, imports it and types the TOTP code.
 
+## Saved logins and sessions
+
+Sign in once, then start later runs already signed in (for your own apps, or apps you have permission to test):
+
+```python
+tools = humanless.register(Tools(), saved_logins=True)   # adds save_login and get_login
+# before the run: load the saved session into the browser (a Playwright BrowserContext)
+restored = await humanless.restore_session(identity_id, "https://app.example.com", context)
+# ... agent.run() ... the agent calls save_login(generate_password=true) at sign-up, get_login if asked to sign in
+# after the run: save the signed-in session
+await humanless.save_session(identity_id, "https://app.example.com", context)
+```
+
+browser-use 1.0 has no `storage_state` option, so [`examples/saved_session.py`](examples/saved_session.py) lets
+Playwright own the Chrome profile (`launch_persistent_context(..., args=["--remote-debugging-port=0"])`) and hands the
+same Chrome to browser-use with `Browser(cdp_url=await devtools_url(profile))`:
+
+```bash
+APP_URL=http://localhost:3000 HUMANLESS_API_KEY=hl_live_... uv run --with playwright python examples/saved_session.py
+HUMANLESS_IDENTITY_ID=<printed id> APP_URL=http://localhost:3000 uv run --with playwright python examples/saved_session.py
+```
+
+Reading a password or session back needs an API key with the `secrets` permission (your account's default keys have
+it; agent keys and OAuth apps only when you grant it). Demo sandbox keys can't save logins. Saved logins and sessions
+live as long as their identity, at most 24 hours today.
+
 ## Tests
 
 ```bash
@@ -86,5 +112,5 @@ would.
 ## Notes
 
 - Requires Python 3.11-3.14 (browser-use 1.0.9). Pinned: `browser-use==1.0.9`, `humanless==0.1.1`, `httpx==0.29.0`.
-- The authenticator routes are called over REST directly because the `humanless` 0.1.1 Python SDK does not expose them yet.
+- The authenticator and saved-login routes are called over REST directly because the `humanless` 0.1.1 Python SDK does not expose them yet.
 - An imported authenticator lives only as long as its identity: don't leave 2FA on at a site you need to sign in to later.

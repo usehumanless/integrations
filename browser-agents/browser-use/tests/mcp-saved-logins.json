@@ -1,0 +1,49 @@
+{
+ "source": "humanless app repo src/mcp/savedLoginTools.ts (branch saved-logins; not in the production tools/list yet). Replace with the production snapshot (mcp-tools.json) once deployed.",
+ "tools": [
+  {
+   "name": "save_login",
+   "title": "Save login",
+   "description": "Store the username/email and password an identity uses on a site (for your own apps, or apps you have permission to test), so you or another agent can sign in again later. Keyed by the site's origin; saving again updates it (omitted fields are kept). Pass generate_password: true (instead of password) BEFORE submitting a sign-up or change-password form to get a strong, site-safe password: it is stored and returned once, type it into the form. The password is encrypted at rest and only returned later by get_login to keys allowed to read secrets. Lives as long as the identity.",
+   "params": {
+    "identity_id": "identity_id the login belongs to.",
+    "origin": "The site's origin, e.g. \"https://app.example.com\" (a full URL is fine: only scheme + host are kept).",
+    "username": "Username or email used on the site (usually the identity's email).",
+    "password": "The password you set on the site. Omit when using generate_password.",
+    "generate_password": "Generate, store and return a new strong password (default false).",
+    "password_length": "With generate_password: length, default 24.",
+    "password_symbols": "With generate_password: include symbols (default true; false for sites that refuse them).",
+    "notes": "Optional non-secret notes (e.g. which sign-in method the site uses). Do not put secrets here."
+   }
+  },
+  {
+   "name": "get_login",
+   "title": "Get saved login",
+   "description": "Return the username and password saved on an identity for a site (by save_login), to sign in again. Needs a key or connection allowed to read secrets. Every read is recorded in the account's audit log. Use get_session first when a session was saved: it avoids signing in at all.",
+   "params": {
+    "identity_id": "identity_id the login belongs to.",
+    "origin": "The site's origin, e.g. \"https://app.example.com\" (a full URL is fine: only scheme + host are kept)."
+   }
+  },
+  {
+   "name": "save_session",
+   "title": "Save browser session",
+   "description": "Store a signed-in browser session for a site on an identity, so a later run restores it with get_session instead of signing in again. Pass the Playwright storage state (await context.storageState(): { cookies, origins }) taken right after signing in. Encrypted at rest; at most 512 KB. Saving again replaces it. Optional expires_at stops it being served earlier; it never outlives the identity.",
+   "params": {
+    "identity_id": "identity_id the session belongs to.",
+    "origin": "The site's origin, e.g. \"https://app.example.com\" (a full URL is fine: only scheme + host are kept).",
+    "storage_state": "Playwright storageState: { cookies: [...], origins: [{ origin, localStorage: [...] }] }.",
+    "expires_at": "ISO 8601 time after which the session is not served (e.g. the site's session lifetime)."
+   }
+  },
+  {
+   "name": "get_session",
+   "title": "Get saved browser session",
+   "description": "Return the browser session saved on an identity for a site (by save_session) as a Playwright storage state. Load it into a new browser context (browser.newContext({ storageState })) to continue signed in. If the site still asks you to sign in, the session expired at the site: sign in again (get_login) and save_session. Needs a key or connection allowed to read secrets; every read is audited.",
+   "params": {
+    "identity_id": "identity_id the session belongs to.",
+    "origin": "The site's origin, e.g. \"https://app.example.com\" (a full URL is fine: only scheme + host are kept)."
+   }
+  }
+ ]
+}

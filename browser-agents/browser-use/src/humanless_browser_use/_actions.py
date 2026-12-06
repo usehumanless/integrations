@@ -3,9 +3,13 @@ browser-use 1.0 way to give the agent a custom tool (browser_use/tools.py: ``Too
 
 from __future__ import annotations
 
+import asyncio
 import os
+from pathlib import Path
 from typing import Annotated, Any, Literal, Optional
 from urllib.parse import quote
+
+import json
 
 import httpx
 from browser_use import Tools
@@ -59,6 +63,41 @@ DESCRIPTIONS = {
         "address stops receiving mail. Safe to call more than once."
     ),
 }
+
+#: Saved logins (opt-in: ``register(tools, saved_logins=True)``). Same names and descriptions as the Humanless MCP
+#: server's save_login / get_login (tests/mcp-saved-logins.json). Browser sessions are saved and restored by your code
+#: around the run (``save_session`` / ``restore_session`` below), not by the model.
+SAVED_LOGIN_ACTION_NAMES = ("save_login", "get_login")
+SAVED_LOGIN_DESCRIPTIONS = {
+    "save_login": (
+        "Store the username/email and password an identity uses on a site (for your own apps, or apps you "
+        "have permission to test), so you or another agent can sign in again later. Keyed by the site's "
+        "origin; saving again updates it (omitted fields are kept). Pass generate_password: true (instead of "
+        "password) BEFORE submitting a sign-up or change-password form to get a strong, site-safe password: "
+        "it is stored and returned once, type it into the form. The password is encrypted at rest and only "
+        "returned later by get_login to keys allowed to read secrets. Lives as long as the identity."
+    ),
+    "get_login": (
+        "Return the username and password saved on an identity for a site (by save_login), to sign in again. "
+        "Needs a key or connection allowed to read secrets. Every read is recorded in the account's audit "
+        "log. Use get_session first when a session was saved: it avoids signing in at all."
+    ),
+}
+P_LOGIN_IDENTITY_ID = "identity_id the login belongs to."
+P_ORIGIN = 'The site\'s origin, e.g. "https://app.example.com" (a full URL is fine: only scheme + host are kept).'
+P_USERNAME = "Username or email used on the site (usually the identity's email)."
+P_PASSWORD = "The password you set on the site. Omit when using generate_password."
+P_GENERATE = "Generate, store and return a new strong password (default false)."
+P_PW_LENGTH = "With generate_password: length, default 24."
+P_PW_SYMBOLS = "With generate_password: include symbols (default true; false for sites that refuse them)."
+P_NOTES = "Optional non-secret notes (e.g. which sign-in method the site uses). Do not put secrets here."
+
+#: Add to SYSTEM_HINT when saved logins are registered.
+SAVED_LOGINS_HINT = (
+    " Saved logins: when you sign up, call save_login with generate_password=true BEFORE submitting the form and type "
+    "the password it returns; when a site asks you to sign in, call get_login for the saved username and password. "
+    "If the browser was started with a saved session you may already be signed in: check before signing in."
+)
 
 #: MCP parameter descriptions (same source).
 P_IDENTITY_ID = "identity_id returned by create_verification_identity."
@@ -127,7 +166,7 @@ class HumanlessActions:
         return AsyncHumanless(self._api_key, base_url=self.base_url)
 
     async def _raw(self, method: str, path: str, body: Any = None) -> Any:
-        """Authenticator routes (not in humanless==0.1.1's Python SDK yet)."""
+        """Authenticator and saved-login routes (not in humanless==0.1.1's Python SDK yet)."""
         async with httpx.AsyncClient(timeout=30) as http:
             res = await http.request(
                 method,
@@ -236,12 +275,107 @@ class HumanlessActions:
             except HumanlessError:
                 pass
 
+    # ------------------------------------------------------------------ saved logins (actions) and sessions (host code)
+
+    @staticmethod
+    def _site(identity_id: str, kind: str, origin: str) -> str:
+        return f"/v1/identities/{quote(identity_id, safe='')}/{kind}/{quote(origin.strip(), safe='')}"
+
+    async def save_login(
+        self,
+        identity_id: str,
+        origin: str,
+        username: Optional[str] = None,
+        password: Optional[str] = None,
+        generate_password: bool = False,
+        password_length: Optional[int] = None,
+        password_symbols: Optional[bool] = None,
+        notes: Optional[str] = None,
+    ) -> dict[str, Any]:
+        if generate_password and password:
+            return {"error": "Pass either password or generate_password, not both."}
+        path = self._site(identity_id, "logins", origin)
+        try:
+            if generate_password:
+                body = {k: v for k, v in (("username", username), ("length", password_length), ("symbols", password_symbols)) if v is not None}
+                r = await self._raw("POST", f"{path}/generate-password", body)
+                if notes is not None:
+                    await self._raw("PUT", path, {"notes": notes})
+                return {"origin": r["origin"], "username": r.get("username"), "password": r["password"],
+                        "next": "Type this password into the site's password field now."}
+            body = {k: v for k, v in (("username", username), ("password", password), ("notes", notes)) if v is not None}
+            if not body:
+                return {"error": "Pass username and/or password (or generate_password=true)."}
+            r = await self._raw("PUT", path, body)
+            return {"origin": r["origin"], "username": r.get("username"), "has_password": r.get("has_password")}
+        except HumanlessError as e:
+            return {"error": f"{e.code}: {e}"}
+
+    async def get_login(self, identity_id: str, origin: str) -> dict[str, Any]:
+        try:
+            r = await self._raw("GET", self._site(identity_id, "logins", origin))
+        except HumanlessError as e:
+            return {"error": f"{e.code}: {e}"}
+        return {"origin": r["origin"], "username": r.get("username"), "password": r.get("password")}
+
+    async def save_session(
+        self, identity_id: str, origin: str, context: Any, *, expires_at: Optional[str] = None
+    ) -> dict[str, Any]:
+        """Save a Playwright (async API) BrowserContext's session, cookies + localStorage, after the agent signed in.
+        Run it from your code after ``agent.run()``, not as an agent action."""
+        body: dict[str, Any] = {"storage_state": await context.storage_state()}
+        if expires_at is not None:
+            body["expires_at"] = expires_at
+        return await self._raw("PUT", self._site(identity_id, "sessions", origin), body)
+
+    async def restore_session(self, identity_id: str, origin: str, context: Any) -> bool:
+        """Load the saved session into a Playwright (async API) BrowserContext before the agent starts. False when
+        none is saved or it expired (the agent then signs in, e.g. with get_login)."""
+        try:
+            r = await self._raw("GET", self._site(identity_id, "sessions", origin))
+        except HumanlessError as e:
+            if e.code in ("session_not_found", "session_expired"):
+                return False
+            raise
+        state = r["storage_state"]
+        if state.get("cookies"):
+            await context.add_cookies(state["cookies"])
+        origins = [o for o in state.get("origins", []) if o.get("localStorage")]
+        if origins:
+            await context.add_init_script(script=_RESTORE_SCRIPT % json.dumps(origins))
+        return True
+
     # ------------------------------------------------------------------ browser-use wiring
 
-    def register(self, tools: Tools) -> Tools:
+    def register(self, tools: Tools, *, saved_logins: bool = False) -> Tools:
         """Register every action on a browser-use ``Tools`` and return it. The function name is the tool name the
-        model sees; the description string is what it reads (both match the Humanless MCP server)."""
+        model sees; the description string is what it reads (both match the Humanless MCP server). ``saved_logins``
+        adds save_login and get_login."""
         me = self
+
+        if saved_logins:
+
+            @tools.action(SAVED_LOGIN_DESCRIPTIONS["save_login"])
+            async def save_login(
+                identity_id: Annotated[str, Field(description=P_LOGIN_IDENTITY_ID)],
+                origin: Annotated[str, Field(description=P_ORIGIN)],
+                username: Annotated[Optional[str], Field(description=P_USERNAME)] = None,
+                password: Annotated[Optional[str], Field(description=P_PASSWORD)] = None,
+                generate_password: Annotated[Optional[bool], Field(description=P_GENERATE)] = None,
+                password_length: Annotated[Optional[int], Field(description=P_PW_LENGTH, ge=12, le=64)] = None,
+                password_symbols: Annotated[Optional[bool], Field(description=P_PW_SYMBOLS)] = None,
+                notes: Annotated[Optional[str], Field(description=P_NOTES)] = None,
+            ) -> dict:
+                return await me.save_login(
+                    identity_id, origin, username, password, bool(generate_password), password_length, password_symbols, notes
+                )
+
+            @tools.action(SAVED_LOGIN_DESCRIPTIONS["get_login"])
+            async def get_login(
+                identity_id: Annotated[str, Field(description=P_LOGIN_IDENTITY_ID)],
+                origin: Annotated[str, Field(description=P_ORIGIN)],
+            ) -> dict:
+                return await me.get_login(identity_id, origin)
 
         @tools.action(DESCRIPTIONS["create_verification_identity"])
         async def create_verification_identity(
@@ -283,3 +417,36 @@ class HumanlessActions:
             return await me.delete_verification_identity(identity_id)
 
         return tools
+
+
+#: Restores saved localStorage once per browser context (a marker key keeps later page loads from overwriting it).
+_RESTORE_SCRIPT = """
+(() => {
+  const saved = %s;
+  const mine = saved.find((o) => o.origin === location.origin);
+  if (!mine) return;
+  try {
+    if (localStorage.getItem("__humanless_session_restored")) return;
+    for (const { name, value } of mine.localStorage || []) localStorage.setItem(name, value);
+    localStorage.setItem("__humanless_session_restored", "1");
+  } catch (e) {}
+})();
+"""
+
+
+async def devtools_url(user_data_dir: str | Path, timeout: float = 10.0) -> str:
+    """The CDP URL of a Chrome started with ``--remote-debugging-port=0`` (e.g. Playwright's
+    ``launch_persistent_context(user_data_dir, args=["--remote-debugging-port=0"])``), for ``Browser(cdp_url=...)``.
+    Chrome writes the port it picked to ``<user_data_dir>/DevToolsActivePort``."""
+    f = Path(user_data_dir) / "DevToolsActivePort"
+    deadline = asyncio.get_running_loop().time() + timeout
+    while True:
+        try:
+            port = f.read_text().splitlines()[0].strip()
+            if port.isdigit():
+                return f"http://127.0.0.1:{port}"
+        except (OSError, IndexError):
+            pass
+        if asyncio.get_running_loop().time() > deadline:
+            raise TimeoutError(f"Chrome did not write {f} (was it started with --remote-debugging-port=0?)")
+        await asyncio.sleep(0.05)
