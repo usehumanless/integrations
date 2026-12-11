@@ -112,7 +112,7 @@ def _verify(request_headers: Any, body: bytes, cfg: BridgeConfig) -> Optional[st
 
 def _no_code_yet(reason: str) -> JSONResponse:
     # 200 + JSON object without a code: Skyvern logs it and polls again in ~10 s (no failure counted).
-    return JSONResponse({"verification_code": None, "status": "pending", "detail": reason})
+    return JSONResponse({"verification_code": "", "status": "pending", "detail": reason})
 
 
 def create_app(cfg: Optional[BridgeConfig] = None) -> Starlette:
