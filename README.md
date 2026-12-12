@@ -1,8 +1,8 @@
 # Humanless integrations
 
-Identity for AI agents: [Humanless](https://usehumanless.com) gives an agent disposable email inboxes with parsed OTP codes and magic links, TOTP codes and imported authenticator apps, for testing sign-up, login and 2FA on apps you own or are authorized to test.
+Identity for AI agents: [Humanless](https://usehumanless.com/?utm_source=gh-integrations&utm_medium=readme) gives an agent disposable email inboxes with parsed OTP codes and magic links, TOTP codes and imported authenticator apps, for testing sign-up, login and 2FA on apps you own or are authorized to test.
 
-This repository holds the framework integrations. Every agent-facing tool uses the same names and descriptions as the [Humanless MCP server](https://usehumanless.com/docs) (`create_verification_identity`, `wait_for_verification_code`, `get_totp_code`, `enroll_authenticator`, `delete_verification_identity`, ...). [`mcp-tools.json`](mcp-tools.json) is a snapshot of the server's `tools/list`, and each package's tests check their tools against it.
+This repository holds the framework integrations. Every agent-facing tool uses the same names and descriptions as the [Humanless MCP server](https://usehumanless.com/docs?utm_source=gh-integrations&utm_medium=readme) (`create_verification_identity`, `wait_for_verification_code`, `get_totp_code`, `enroll_authenticator`, `delete_verification_identity`, ...). [`mcp-tools.json`](mcp-tools.json) is a snapshot of the server's `tools/list`, and each package's tests check their tools against it.
 
 | Folder | Package | Framework |
 |---|---|---|

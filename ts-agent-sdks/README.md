@@ -1,6 +1,6 @@
 # @usehumanless/ai-tools
 
-Identity for AI agents: [Humanless](https://usehumanless.com) gives an agent disposable email inboxes whose OTP codes and magic links arrive already parsed, TOTP codes, and imported authenticator apps (from a QR code, otpauth:// URI or setup key) with backup codes, for testing sign-up, login and 2FA on apps you own or are authorized to test. The tools are thin wrappers over the [`humanless`](https://www.npmjs.com/package/humanless) SDK.
+Identity for AI agents: [Humanless](https://usehumanless.com/?utm_source=ai-tools&utm_medium=readme) gives an agent disposable email inboxes whose OTP codes and magic links arrive already parsed, TOTP codes, and imported authenticator apps (from a QR code, otpauth:// URI or setup key) with backup codes, for testing sign-up, login and 2FA on apps you own or are authorized to test. The tools are thin wrappers over the [`humanless`](https://www.npmjs.com/package/humanless) SDK.
 
 Ready-made tools for TypeScript agent frameworks:
 
@@ -12,7 +12,7 @@ Ready-made tools for TypeScript agent frameworks:
 
 ## Tools
 
-The tool names, descriptions and parameter descriptions are the same as the [Humanless MCP server](https://usehumanless.com/docs)'s, so an agent sees the same tools over MCP and here. SMS is not exposed (coming soon).
+The tool names, descriptions and parameter descriptions are the same as the [Humanless MCP server](https://usehumanless.com/docs?utm_source=ai-tools&utm_medium=readme)'s, so an agent sees the same tools over MCP and here. SMS is not exposed (coming soon).
 
 | Tool | What it does |
 |---|---|

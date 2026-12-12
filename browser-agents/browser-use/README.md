@@ -1,6 +1,6 @@
 # humanless-browser-use
 
-Identity for AI agents: [Humanless](https://usehumanless.com) custom actions for
+Identity for AI agents: [Humanless](https://usehumanless.com/?utm_source=humanless-browser-use&utm_medium=readme) custom actions for
 [browser-use](https://github.com/browser-use/browser-use) 1.0. Your browser agent gets a real email inbox, parsed OTP
 codes and magic links, and TOTP 2FA (import a site's authenticator from its `otpauth://` URI or setup key), so it can
 finish sign-up and login flows on apps you own or are authorized to test.
@@ -16,7 +16,7 @@ pip install 'browser-use==1.0.9' 'humanless-browser-use==0.1.0'
 uv sync
 ```
 
-Set `HUMANLESS_API_KEY` (get one at https://api.usehumanless.com/app), or try it free with a 1-hour sandbox key:
+Set `HUMANLESS_API_KEY` (get one at https://app.usehumanless.com/?utm_source=humanless-browser-use&utm_medium=readme), or try it free with a 1-hour sandbox key:
 
 ```bash
 curl -X POST https://api.usehumanless.com/v1/sandbox/keys   # email/TOTP only; receives mail only from the demo app

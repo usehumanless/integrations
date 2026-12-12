@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"description": "Identity for AI agents: n8n community node for Humanless. Disposable email inboxes with parsed OTP codes and magic links, TOTP and authenticator import, for apps you own or are authorized to test.",
 	"license": "MIT",
-	"homepage": "https://usehumanless.com",
+	"homepage": "https://usehumanless.com/?utm_source=n8n-nodes-humanless&utm_medium=package",
 	"keywords": [
 		"n8n-community-node-package",
 		"humanless",

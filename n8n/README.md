@@ -1,6 +1,6 @@
 # n8n-nodes-humanless
 
-**Identity for AI agents.** An [n8n](https://n8n.io) community node for [Humanless](https://usehumanless.com). It gives your workflows and AI agents disposable email inboxes with parsed OTP codes and magic links, TOTP secrets, authenticator import (QR code, otpauth:// URI or setup key) with backup codes, and per-agent scoped API keys with an audit log.
+**Identity for AI agents.** An [n8n](https://n8n.io) community node for [Humanless](https://usehumanless.com/?utm_source=n8n-nodes-humanless&utm_medium=readme). It gives your workflows and AI agents disposable email inboxes with parsed OTP codes and magic links, TOTP secrets, authenticator import (QR code, otpauth:// URI or setup key) with backup codes, and per-agent scoped API keys with an audit log.
 
 [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Example](#example-workflow) · [Use policy](#use-policy) · [Development](#development) · [Publishing and n8n verification](#publishing-and-n8n-verification)
 
@@ -55,7 +55,7 @@ Scoped agent keys are limited by their permissions (`create`, `read`, `delete`, 
 | TOTP          | **Get Code**                   | `GET /v1/identities/:id/totp`                                   | `code`, `seconds_remaining` (and `next_code` near the end of a period). Optional authenticator ID or issuer to pick an imported authenticator                                                                        |
 | Authenticator | **Enroll**                     | `POST /v1/identities/:id/authenticators` (+ `.../backup_codes`) | `authenticator_id`, `current_code` to confirm the site's 2FA setup, `identity_expires_at`, `warning`. Source: otpauth:// URI, setup key, or a QR image from a binary field. Optional backup codes are stored with it |
 
-Each operation matches a tool of the [Humanless MCP server](https://usehumanless.com/docs), so an agent sees the same names everywhere. When you add the node as a tool on an AI Agent node, name it after the MCP tool:
+Each operation matches a tool of the [Humanless MCP server](https://usehumanless.com/docs?utm_source=n8n-nodes-humanless&utm_medium=readme), so an agent sees the same names everywhere. When you add the node as a tool on an AI Agent node, name it after the MCP tool:
 
 | Operation                            | MCP tool                                        |
 | ------------------------------------ | ----------------------------------------------- |
@@ -127,7 +127,7 @@ Then submit the package in the [n8n Creator Portal](https://creators.n8n.io/node
 
 ## Resources
 
-- Humanless docs: <https://usehumanless.com/docs> · OpenAPI: <https://usehumanless.com/openapi.json>
+- Humanless docs: <https://usehumanless.com/docs?utm_source=n8n-nodes-humanless&utm_medium=readme> · OpenAPI: <https://usehumanless.com/openapi.json>
 - Humanless remote MCP server (for MCP-capable agents): `https://api.usehumanless.com/mcp`
 - n8n community nodes: <https://docs.n8n.io/integrations/#community-nodes>
 

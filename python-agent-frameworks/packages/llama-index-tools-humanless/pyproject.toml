@@ -20,8 +20,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://usehumanless.com"
-Documentation = "https://usehumanless.com/docs"
+Homepage = "https://usehumanless.com/?utm_source=llama-index-tools-humanless&utm_medium=package"
+Documentation = "https://usehumanless.com/docs?utm_source=llama-index-tools-humanless&utm_medium=package"
 Source = "https://github.com/usehumanless/integrations/tree/main/python-agent-frameworks/packages/llama-index-tools-humanless"
 
 [tool.hatch.build.targets.sdist]

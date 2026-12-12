@@ -1,7 +1,7 @@
 # Humanless for browser agents
 
 Identity for AI agents: runnable templates that give browser agents a real inbox, parsed email codes / magic links
-and TOTP 2FA through [Humanless](https://usehumanless.com), for apps you own or are authorized to test:
+and TOTP 2FA through [Humanless](https://usehumanless.com/?utm_source=gh-integrations-browser-agents&utm_medium=readme), for apps you own or are authorized to test:
 
 | folder | framework | what | package |
 | --- | --- | --- | --- |

@@ -20,8 +20,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://usehumanless.com"
-Documentation = "https://usehumanless.com/docs"
+Homepage = "https://usehumanless.com/?utm_source=langchain-humanless&utm_medium=package"
+Documentation = "https://usehumanless.com/docs?utm_source=langchain-humanless&utm_medium=package"
 Source = "https://github.com/usehumanless/integrations/tree/main/python-agent-frameworks/packages/langchain-humanless"
 
 [tool.hatch.build.targets.wheel]

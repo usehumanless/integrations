@@ -3,7 +3,7 @@
 ## AT A GLANCE
 
 - Goal: Sign in or sign up on an app whose login sends an email, without a human copying the code from an inbox.
-- Inbox: [Humanless](https://usehumanless.com) creates a disposable email address for the run and returns the parsed one-time code or magic link when the email arrives.
+- Inbox: [Humanless](https://usehumanless.com/?utm_source=humanless-email-login-template&utm_medium=readme) creates a disposable email address for the run and returns the parsed one-time code or magic link when the email arrives.
 - One-time code: Stagehand types the code into the form with `act()`.
 - Magic link: the script opens the link in the same Browserbase session.
 - Privacy: the email address and the code go through Stagehand `variables`, so they are not sent to the model.
@@ -17,7 +17,7 @@
   Docs → https://docs.stagehand.dev/v4/basics/extract
 - variables: `%name%` placeholders in an `act()` instruction, filled in locally with the values you pass
 - Humanless identity: a disposable inbox (`createIdentity`). `waitForMessage` long-polls until the next email arrives and returns its parsed `code` or `url`.
-  Docs → https://usehumanless.com/docs
+  Docs → https://usehumanless.com/docs?utm_source=humanless-email-login-template&utm_medium=readme
 
 ## QUICKSTART
 
@@ -31,7 +31,7 @@ With no `HUMANLESS_API_KEY`, the script gets a free 1-hour Humanless sandbox key
 
 ## USE IT WITH YOUR OWN APP
 
-1. Set `HUMANLESS_API_KEY` (from https://api.usehumanless.com/app) and `APP_URL` to your app's sign-in page.
+1. Set `HUMANLESS_API_KEY` (from https://app.usehumanless.com/?utm_source=humanless-email-login-template&utm_medium=readme) and `APP_URL` to your app's sign-in page.
 2. Edit `STEPS` in `index.ts` to match your form's labels and buttons.
 3. Run `pnpm start`. If the email has a magic link, the script opens it; if it has a code, the script types it.
 
@@ -69,4 +69,4 @@ Only use this with apps you own or are authorized to test. Do not use it to crea
 
 - Stagehand Docs: https://docs.stagehand.dev/v4/first-steps/introduction
 - Browserbase: https://www.browserbase.com
-- Humanless Docs: https://usehumanless.com/docs
+- Humanless Docs: https://usehumanless.com/docs?utm_source=humanless-email-login-template&utm_medium=readme

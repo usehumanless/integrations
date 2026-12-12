@@ -1,6 +1,6 @@
 # humanless-stagehand
 
-Identity for AI agents: [Stagehand](https://github.com/browserbase/stagehand) v4 + [Humanless](https://usehumanless.com)
+Identity for AI agents: [Stagehand](https://github.com/browserbase/stagehand) v4 + [Humanless](https://usehumanless.com/?utm_source=humanless-stagehand&utm_medium=readme)
 for sign-up and login flows that need a real inbox, an emailed code or magic link and TOTP 2FA, on apps you own or are
 authorized to test. Stagehand's `act()` / `extract()` drive the page; Humanless supplies the email address and the codes.
 
