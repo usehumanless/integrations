@@ -21,6 +21,7 @@ dependencies = [
   "browser-use==1.0.9",
   "humanless==0.1.1",
   "httpx==0.29.0",
+  "mcp==2.3.0",
 ]
 
 [project.urls]
@@ -29,7 +30,11 @@ Documentation = "https://usehumanless.com/docs?utm_source=humanless-browser-use&
 Source = "https://github.com/usehumanless/integrations/tree/main/browser-agents/browser-use"
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+dev = [
+    "playwright==1.58.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/humanless_browser_use"]

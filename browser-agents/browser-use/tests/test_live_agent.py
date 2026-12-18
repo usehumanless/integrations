@@ -69,7 +69,8 @@ def scripted_model() -> FunctionModel:
             assert "Check your inbox" in last, last
             call = ToolCallPart("wait_for_verification_code", {"identity_id": state["inbox"]["identity_id"], "timeout_seconds": 60})
         elif n == 3:
-            state["code"] = json.loads(last)["code"]
+            got = json.loads(last)
+            state["code"] = got.get("code") or got["message"]["code"]  # REST action: top level; MCP: under "message"
             call = ToolCallPart("python", {"code": (
                 f"fill_input('#code', {state['code']!r})\n"
                 "js(\"document.querySelector('button[type=submit]').click()\"); wait(1); wait_for_load()\n"
@@ -88,7 +89,7 @@ def scripted_model() -> FunctionModel:
                 call = ToolCallPart("python", {"code": f"wait({got['seconds_remaining'] + 1}); print('period rolled')"})
             else:
                 state["phase"] = "submitted"
-                call = ToolCallPart("python", {"code": _submit_totp(got["code"])})
+                call = ToolCallPart("python", {"code": _submit_totp(got.get("code") or got["current_code"])})  # MCP: current_code
         elif state.get("phase") == "waiting":
             state["phase"] = "fresh"
             call = ToolCallPart("get_authenticator_code", {"identity_id": state["inbox"]["identity_id"],
