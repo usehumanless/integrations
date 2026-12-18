@@ -11,7 +11,7 @@ finish sign-up and login flows on apps you own or are authorized to test.
 ## Install
 
 ```bash
-pip install 'browser-use==1.0.9' 'humanless-browser-use==0.1.0'
+pip install 'browser-use==1.0.9' 'humanless-browser-use==0.2.0'
 # or, from this folder:
 uv sync
 ```
@@ -60,6 +60,42 @@ finally:
     await humanless.cleanup()              # deletes every identity the agent created
 ```
 
+## Over MCP, with Playwright: an agent passes an email-code + TOTP login
+
+Prefer the [Humanless MCP server](https://usehumanless.com/docs?utm_source=humanless-browser-use&utm_medium=readme&utm_campaign=browser-use-mcp)?
+browser-use 1.0 has no MCP client of its own (its migration note: "call the MCP server from a plain `@tools.action`
+function"), so `HumanlessMCP` does exactly that: it opens one MCP session to `https://api.usehumanless.com/mcp`, reads
+`tools/list` and adds every Humanless tool to `Tools` with the server's own name, description and JSON schema. The
+agent sees what Claude or Cursor see, and new server tools show up without a package update.
+
+```python
+from browser_use import Agent, Browser, Tools
+from humanless_browser_use import MCP_HINT, HumanlessMCP, devtools_url
+
+async with HumanlessMCP() as humanless:                  # HUMANLESS_API_KEY; deletes the agent's identities on exit
+    tools = humanless.register(Tools())                  # create_verification_identity, wait_for_verification_code,
+                                                         # enroll_authenticator, get_authenticator_code, ...
+    # Playwright owns Chrome (launch_persistent_context(profile, args=["--remote-debugging-port=0"]))
+    agent = Agent(task, llm=..., tools=tools, extend_system_message=MCP_HINT,
+                  browser=Browser(cdp_url=await devtools_url(profile), keep_alive=True))
+    await agent.run()
+    # ...then Playwright (connect_over_cdp) checks the page the agent left: your test decides pass/fail, not the model
+```
+
+[`examples/mcp_login.py`](examples/mcp_login.py) runs it end to end on the Acme demo app: the agent signs up, reads the
+emailed code, imports the site's authenticator from its QR code URI and types the TOTP code; Playwright then checks the
+page says 2FA is on and exits 0 or 1, so it drops into CI.
+
+```bash
+uv run playwright install chromium
+uv run python examples/mcp_login.py                       # sandbox key if HUMANLESS_API_KEY is unset
+LLM=anthropic:<model> ANTHROPIC_API_KEY=... uv run python examples/mcp_login.py
+```
+
+For your own app (or one you are authorized to test), set `APP_URL` and edit `TASK`. Sandbox keys only receive the
+demo app's mail; [create a free account](https://usehumanless.com/signup?utm_source=gh-integrations&utm_medium=readme&utm_campaign=browser-use-mcp)
+for a key that works on your sites.
+
 ## Run the example
 
 ```bash
@@ -100,7 +136,7 @@ live as long as their identity, at most 24 hours today.
 
 ```bash
 uv run pytest                                          # offline: registration + REST calls (mocked)
-HUMANLESS_LIVE=1 uv run pytest                         # + live end-to-end (local Chrome + Humanless sandbox)
+HUMANLESS_LIVE=1 uv run pytest                         # + live end-to-end (local Chrome + Humanless sandbox, REST and MCP)
 HUMANLESS_LIVE=1 HUMANLESS_SANDBOX_KEY=hl_live_... uv run pytest   # reuse a sandbox key (5 keys/hour/IP)
 ```
 
@@ -111,6 +147,7 @@ would.
 
 ## Notes
 
-- Requires Python 3.11-3.14 (browser-use 1.0.9). Pinned: `browser-use==1.0.9`, `humanless==0.1.1`, `httpx==0.29.0`.
+- Requires Python 3.11-3.14 (browser-use 1.0.9). Pinned: `browser-use==1.0.9`, `humanless==0.1.1`, `httpx==0.29.0`, `mcp==2.3.0`.
+- `HumanlessMCP` returns each tool's structured result as JSON (e.g. `wait_for_verification_code` puts the code under `message.code`, `enroll_authenticator` returns `current_code`); `HumanlessActions` (REST) flattens them to `code`.
 - The authenticator and saved-login routes are called over REST directly because the `humanless` 0.1.1 Python SDK does not expose them yet.
 - An imported authenticator lives only as long as its identity: don't leave 2FA on at a site you need to sign in to later.

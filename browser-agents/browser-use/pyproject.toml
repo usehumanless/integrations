@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "humanless-browser-use"
-version = "0.1.0"
+version = "0.2.0"
 description = "Identity for AI agents: Humanless custom actions for browser-use 1.0. A real email inbox, parsed OTP codes and magic links, and TOTP 2FA for apps you own or are authorized to test."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"

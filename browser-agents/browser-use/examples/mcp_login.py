@@ -1,6 +1,6 @@
 """browser-use + Playwright + Humanless MCP: an agent gets through an email-code and TOTP 2FA flow on its own.
 
-    uv run --with playwright python examples/mcp_login.py          # first time: uv run --with playwright playwright install chromium
+    uv run playwright install chromium && uv run python examples/mcp_login.py
 
 - Playwright owns the browser: a Chrome profile with a DevTools port. Your own code can log in, load cookies or check
   the page with Playwright before and after the agent runs.
@@ -51,7 +51,7 @@ async def main() -> int:
             agent = Agent(
                 TASK,
                 llm=os.environ.get("LLM"),  # None -> browser-use's default model
-                browser=Browser(cdp_url=await devtools_url(profile)),
+                browser=Browser(cdp_url=await devtools_url(profile), keep_alive=True),  # keep the tab for Playwright
                 tools=tools,
                 extend_system_message=MCP_HINT,
             )

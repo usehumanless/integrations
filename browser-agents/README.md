@@ -5,7 +5,7 @@ and TOTP 2FA through [Humanless](https://usehumanless.com/?utm_source=gh-integra
 
 | folder | framework | what | package |
 | --- | --- | --- | --- |
-| [`browser-use/`](browser-use) | browser-use 1.0 (Python) | Humanless as `@tools.action` custom actions (MCP tool names) | `humanless-browser-use` (PyPI) |
+| [`browser-use/`](browser-use) | browser-use 1.0 (Python) | Humanless as `@tools.action` custom actions, or every Humanless MCP tool via `HumanlessMCP`; Playwright example passing email-code + TOTP 2FA ([`mcp_login.py`](browser-use/examples/mcp_login.py)) | `humanless-browser-use` (PyPI) |
 | [`stagehand/`](stagehand) | Stagehand v4 (TypeScript) | `HumanlessKit` + `signUpWithHumanless` flow with `act`/`extract` | `humanless-stagehand` (npm) |
 | [`skyvern-bridge/`](skyvern-bridge) | Skyvern | HTTP bridge implementing Skyvern's `totp_url` contract | `humanless-skyvern-bridge` (PyPI) |
 

@@ -33,7 +33,7 @@ async def test_agent_passes_email_code_and_totp_via_humanless_mcp():
             agent = Agent(
                 "Create an account on the Acme demo app, verify the email and turn on 2FA.",
                 llm=scripted_model(),
-                browser=Browser(cdp_url=await devtools_url(profile)),
+                browser=Browser(cdp_url=await devtools_url(profile), keep_alive=True),  # keep the tab for Playwright
                 tools=humanless.register(Tools()),
                 judge=False,
             )
