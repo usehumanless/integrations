@@ -7,9 +7,10 @@ and TOTP 2FA through [Humanless](https://usehumanless.com/?utm_source=gh-integra
 | --- | --- | --- | --- |
 | [`browser-use/`](browser-use) | browser-use 1.0 (Python) | Humanless as `@tools.action` custom actions, or every Humanless MCP tool via `HumanlessMCP`; Playwright example passing email-code + TOTP 2FA ([`mcp_login.py`](browser-use/examples/mcp_login.py)) | `humanless-browser-use` (PyPI) |
 | [`stagehand/`](stagehand) | Stagehand v4 (TypeScript) | `HumanlessKit` + `signUpWithHumanless` flow with `act`/`extract` | `humanless-stagehand` (npm) |
+| [`browserless/`](browserless) | Browserless (Playwright/Puppeteer, TS) | drop-in `getOtpFromInbox()` for the [email-OTP login example](https://docs.browserless.io/examples/email-otp), zero deps | `humanless-browserless` (npm) |
 | [`skyvern-bridge/`](skyvern-bridge) | Skyvern | HTTP bridge implementing Skyvern's `totp_url` contract | `humanless-skyvern-bridge` (PyPI) |
 
-All three run against the public Acme demo app (`https://api.usehumanless.com/demo/acme`) with a free 1-hour sandbox
+The Stagehand, browser-use and Skyvern templates run against the public Acme demo app (`https://api.usehumanless.com/demo/acme`) with a free 1-hour sandbox
 key: `curl -X POST https://api.usehumanless.com/v1/sandbox/keys`. Each folder has its own README, tests and an
 `UPSTREAM_PR.md` with a PR-ready description for the framework's repo.
 

@@ -1,0 +1,22 @@
+{
+  "name": "humanless-browserless",
+  "version": "0.1.0",
+  "description": "Drop-in getOtpFromInbox() for Browserless email-OTP logins, backed by Humanless: real inboxes, parsed codes, SMS on a phone you own. Zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ninety Nine Oranges <hello@usehumanless.com>",
+  "homepage": "https://usehumanless.com/?utm_source=humanless-browserless&utm_medium=package",
+  "keywords": ["browserless", "playwright", "puppeteer", "otp", "2fa", "email-otp", "ai-agents", "humanless"],
+  "engines": { "node": ">=22.18.0" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/index.test.ts",
+    "test:live": "HUMANLESS_LIVE=1 node --test test/live.test.ts",
+    "example": "node examples/email-otp-login.ts"
+  },
+  "devDependencies": { "@types/node": "24.19.4", "playwright-core": "1.57.0", "typescript": "7.0.2" },
+  "repository": { "type": "git", "url": "git+https://github.com/usehumanless/integrations.git", "directory": "browser-agents/browserless" }
+}
