@@ -70,8 +70,12 @@ test("408 timeouts, 202 approval-pending and code-less messages keep waiting", a
 });
 
 test("throws a timeout error after timeoutMs, and other API errors immediately", async () => {
-  const h1 = new HumanlessOtp({ apiKey: "k", fetch: fakeFetch([{ status: 408, body: {} }]).f });
-  await assert.rejects(h1.getOtpFromInbox("p@x", { identityId: "i", timeoutMs: 1 }), (e: unknown) => e instanceof HumanlessOtpError && e.status === 408);
+  // Every poll answers 408, so the number of polls before the deadline (timing-dependent) can't fail the test.
+  let polls = 0;
+  const always408 = (async () => { polls++; return new Response("{}", { status: 408 }); }) as unknown as typeof fetch;
+  const h1 = new HumanlessOtp({ apiKey: "k", fetch: always408 });
+  await assert.rejects(h1.getOtpFromInbox("p@x", { identityId: "i", timeoutMs: 20 }), (e: unknown) => e instanceof HumanlessOtpError && e.status === 408 && /within 20 ms/.test(e.message));
+  assert.ok(polls >= 1, "polled at least once before timing out");
   const h2 = new HumanlessOtp({ apiKey: "k", fetch: fakeFetch([{ status: 401, body: { error: { code: "unauthorized", message: "bad key" } } }]).f });
   await assert.rejects(h2.getOtpFromInbox("p@x", { identityId: "i" }), (e: unknown) => e instanceof HumanlessOtpError && e.code === "unauthorized");
 });
