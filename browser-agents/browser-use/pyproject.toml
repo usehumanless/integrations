@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "humanless-browser-use"
 version = "0.2.0"
-description = "Identity for AI agents: Humanless custom actions for browser-use 1.0. A real email inbox, parsed OTP codes and magic links, and TOTP 2FA for apps you own or are authorized to test."
+description = "Run AI agents unattended behind 2FA: Humanless actions for browser-use. Your agent gets the authenticator (TOTP), email or SMS code and finishes payer, insurance, supplier and tax portal logins. No human at 3am."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 license = "MIT"

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "humanless-skyvern-bridge"
 version = "0.1.0"
-description = "Identity for AI agents: a Skyvern totp_url bridge backed by Humanless. It serves emailed OTP codes, magic links and authenticator (TOTP) codes to Skyvern tasks, for apps you own or are authorized to test."
+description = "Run AI agents unattended behind 2FA: Skyvern totp_url bridge backed by Humanless. Skyvern tasks get the authenticator (TOTP), email or SMS code and finish payer, insurance, supplier and tax portal logins."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

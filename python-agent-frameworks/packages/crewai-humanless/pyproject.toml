@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "crewai-humanless"
 version = "0.1.0"
-description = "Identity for AI agents: Humanless tools for CrewAI (email inboxes with parsed OTP codes and magic links, TOTP, authenticator import and backup codes, for apps you own or are authorized to test)."
+description = "Run AI agents unattended behind 2FA: Humanless tools for CrewAI. Your crew gets the authenticator (TOTP), email or SMS code and finishes payer, insurance, supplier and tax portal logins."
 readme = "README.md"
 requires-python = ">=3.10,<3.14"
 license = "MIT"
