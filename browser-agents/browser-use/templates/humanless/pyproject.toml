@@ -1,0 +1,6 @@
+[project]
+name = "humanless-template"
+version = "0.1.0"
+description = "browser-use agent that clears TOTP, email and SMS 2FA prompts with Humanless"
+requires-python = ">=3.11"
+dependencies = ["browser-use==1.0.9", "humanless-browser-use==0.2.0"]
