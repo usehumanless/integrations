@@ -27,3 +27,12 @@ key (`POST https://api.usehumanless.com/v1/sandbox/keys`), no account needed.
 ## Responsible use
 README: only for apps/accounts you own or are authorized to test; never bulk/fake accounts or bypassing others'
 verification. Sandbox keys only receive mail from the demo app.
+
+---
+# PR draft (variant 2): browserbase/templates, `typescript/humanless-mfa-handling`
+**Title:** Add humanless-mfa-handling: unattended authenticator-app (TOTP) 2FA login with Stagehand
+**Body:** Template for the case the existing 2FA/MFA examples skip: the agent hits the authenticator-code screen on a
+returning login. Humanless stores the TOTP secret and returns the current code (REST); the code is passed via
+`act` variables so the model never sees it; codes with <5 s left wait for the next. Runs against a public demo app
+with a free sandbox key, no account. Sibling of #113 (email OTP). Source: `templates/humanless-mfa-handling`.
+**Gate:** outside-repo PR needs GH_TOKEN (founder). Not opened.
