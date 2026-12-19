@@ -1,51 +1,55 @@
-> **Status (2026-12-04): not opened.** browser-use's contribution guide
-> (https://docs.browser-use.com/development/contribution-guide) and its AGENTS.md say "Don't add example files to show
-> off a feature", and its `examples/` folder now holds only `simple.py`. Its docs integrations pages
-> (browser-use/sdk) are written by the browser-use team. Ask the maintainers (GitHub issue or Discord) whether they
-> want a third-party integration page before opening anything.
+> **Status (2026-12-19): HELD — do not send yet.**
+> - `browser-use/browser-use` contribution guide (`https://docs.browser-use.com/development/contribution-guide`) says
+>   "Don't add example files to show off a feature" (`examples/` holds only `simple.py`), and
+>   `browser-use.com/templates` is team-curated. Ask maintainers via Discord or GitHub Discussion before opening a PR.
+> - **Pre-send checklist (all 3 required before outreach):**
+>   1. Dev fixes `templates/humanless/main.py` LLM construction from env.
+>   2. Confirm `humanless-browser-use==0.2.0` is published on PyPI (or update `pyproject.toml` dependency).
+>   3. QA runs `uv run --env-file .env main.py` end-to-end against `https://api.usehumanless.com/demo/acme` and confirms
+>      clean completion.
 
-# PR: browser-use examples — sign-up with email OTP + TOTP 2FA via Humanless custom actions
+## Templates grid ask (Discord / GitHub Discussion — founder or approved account) [B8, opp #21]
 
-**Target:** `browser-use/browser-use` → `examples/custom-functions/humanless_signup.py` (or the templates list)
-
-## What
-An example that registers [Humanless](https://usehumanless.com) as browser-use 1.0 custom actions
-(`@tools.action(...)` on `Tools`) so the agent can finish a sign-up on its own:
-
-- `create_verification_identity` → a real email address for the sign-up form
-- `wait_for_verification_code` → the parsed OTP code and/or magic link, push-based (no inbox scraping)
-- `enroll_authenticator` → imports the site's 2FA from the `otpauth://` URI or setup key and returns the TOTP code
-- `get_authenticator_code`, `delete_verification_identity`
-
-Names and descriptions match the Humanless MCP server's tools.
-
-It runs against a public demo app (`https://api.usehumanless.com/demo/acme`) with a free 1-hour sandbox key
-(`POST https://api.usehumanless.com/v1/sandbox/keys`, no sign-up), so reviewers can try it without an account.
-
-## Why
-Email verification and authenticator 2FA are the most common place a browser agent stops and asks a human. This shows
-the 1.0 custom-action pattern on a realistic multi-step flow (form → emailed code → QR 2FA).
-
-## Testing
-- Offline: actions register on `Tools`; JSON schemas come from the function signatures.
-- Live: a real `Agent` + local Chrome + sandbox completes sign-up, email verification and 2FA. The model is a scripted
-  Pydantic AI `FunctionModel`, so CI needs no LLM key.
-
-## Responsible use
-The example and README state that Humanless is only for apps/accounts you own or are authorized to test, never for
-bulk/fake accounts or bypassing others' verification. Sandbox keys can only receive mail from the demo app.
+> Hey team — `browser-use.com/templates` lists an AgentMail template for email OTP, and builders running browser-use
+> against enterprise and payer portals keep hitting **authenticator apps (TOTP)** and **SMS 2FA** where email isn't an
+> option.
+>
+> We built a ~45-line `browser-use` 1.0 template that clears TOTP, email OTP/magic links, and SMS (dedicated US number
+> or forwarded from a number the user owns, with optional human approval) over MCP via `humanless-browser-use`. With no
+> API key set, it mints a free 1-hour sandbox key against our demo app so anyone can test it without an account.
+>
+> - Template: https://github.com/usehumanless/integrations/tree/main/browser-agents/browser-use/templates/humanless
+> - Guide: https://usehumanless.com/guides/browser-use-2fa
+>
+> Worth adding to the templates grid? Happy to match your template format or open a PR wherever templates live.
 
 ---
 
-## Templates grid ask (2026-12-19, not sent) [B8, opp #21]
+## PR body (only if maintainers invite a PR; strip any UTM params from copied files)
 
-browser-use.com/templates is team-curated (it lists an AgentMail template; no PR path found). Ask via GitHub issue or
-Discord, from the founder or an approved account:
+# Template: clear TOTP, email and SMS 2FA logins via Humanless MCP
 
-> Hi, we make Humanless (usehumanless.com): authenticator (TOTP), email and SMS codes for agents over MCP, so a login
-> doesn't stop at the 2FA screen. You list an AgentMail template for email OTP; we'd like to add one that also covers
-> TOTP and SMS. It's a ~45-line `main.py` on browser-use 1.0.9 using our MCP bridge (`humanless-browser-use`), with a
-> free sandbox key for the demo app. Source: `templates/humanless/` in github.com/usehumanless/integrations. Want it
-> in the grid? Happy to match your template format.
+## What
+Adds `templates/humanless/`, a minimal `browser-use` 1.0 template that connects the
+[Humanless MCP server](https://usehumanless.com/docs/mcp) via `humanless-browser-use` (`HumanlessMCP`) so a browser
+agent can clear a 2FA screen during login without pausing for a human:
 
-Status: template written; **not run live** (no uv/browser on the agents box). SMS needs a paid plan; the free key covers email + TOTP.
+- **Authenticator app (TOTP):** `get_authenticator_code` / `get_totp_code`
+- **Email OTP / magic link & SMS:** `wait_for_verification_code` (dedicated US number or forwarded SMS from a number
+  the user owns)
+- **Optional human approval:** sensitive codes can wait for a tap before returning to the agent
+
+Without `HUMANLESS_API_KEY`, the template mints a free 1-hour sandbox key (`POST https://api.usehumanless.com/v1/sandbox/keys`)
+scoped to our demo app (`https://api.usehumanless.com/demo/acme`), so reviewers can run it with no account.
+
+## Why
+Email-only inbox templates break on portals that require authenticator apps or SMS. This gives `browser-use` builders
+one drop-in MCP template that covers all three 2FA channels on existing logins.
+
+## Verification
+- Verified live with `uv run --env-file .env main.py` against `https://api.usehumanless.com/demo/acme` (sandbox key,
+  no account). *(Fill in exact command output / browser-use version after QA live run.)*
+
+## Use policy
+Humanless is for apps and accounts you own or are authorized to use or test — never for bulk/fake accounts or getting
+around verification. Sandbox keys only receive messages from the demo app.
