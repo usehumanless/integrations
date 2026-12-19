@@ -26,8 +26,12 @@ from ._actions import (
     create_sandbox_key,
     devtools_url,
 )
+from ._mcp import DEFAULT_MCP_URL, MCP_HINT, HumanlessMCP
 
 __all__ = [
+    "DEFAULT_MCP_URL",
+    "MCP_HINT",
+    "HumanlessMCP",
     "ACTION_NAMES",
     "DESCRIPTIONS",
     "SAVED_LOGIN_ACTION_NAMES",
@@ -39,4 +43,4 @@ __all__ = [
     "devtools_url",
     "__version__",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
