@@ -34,3 +34,18 @@ the 1.0 custom-action pattern on a realistic multi-step flow (form → emailed c
 ## Responsible use
 The example and README state that Humanless is only for apps/accounts you own or are authorized to test, never for
 bulk/fake accounts or bypassing others' verification. Sandbox keys can only receive mail from the demo app.
+
+---
+
+## Templates grid ask (2026-12-19, not sent) [B8, opp #21]
+
+browser-use.com/templates is team-curated (it lists an AgentMail template; no PR path found). Ask via GitHub issue or
+Discord, from the founder or an approved account:
+
+> Hi, we make Humanless (usehumanless.com): authenticator (TOTP), email and SMS codes for agents over MCP, so a login
+> doesn't stop at the 2FA screen. You list an AgentMail template for email OTP; we'd like to add one that also covers
+> TOTP and SMS. It's a ~45-line `main.py` on browser-use 1.0.9 using our MCP bridge (`humanless-browser-use`), with a
+> free sandbox key for the demo app. Source: `templates/humanless/` in github.com/usehumanless/integrations. Want it
+> in the grid? Happy to match your template format.
+
+Status: template written; **not run live** (no uv/browser on the agents box). SMS needs a paid plan; the free key covers email + TOTP.
