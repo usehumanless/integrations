@@ -11,7 +11,7 @@ once for that login in the Humanless dashboard. No key yet? A free sandbox key o
 import asyncio
 import os
 
-from browser_use import Agent, Browser, Tools
+from browser_use import Agent, Browser, ChatAnthropic, ChatBrowserUse, ChatGoogle, ChatOpenAI, Tools
 
 from humanless_browser_use import MCP_HINT, HumanlessMCP, create_sandbox_key
 
@@ -26,12 +26,28 @@ Codes expire: if the site rejects one, fetch a fresh code once, then stop and re
 shows you are signed in."""
 
 
+CHAT = {"anthropic": ChatAnthropic, "openai": ChatOpenAI, "google": ChatGoogle, "browser-use": ChatBrowserUse}
+
+
+def make_llm(spec: str | None):
+    """LLM=<provider>:<model> (anthropic, openai, google, browser-use) -> that Chat model object, using the
+    provider's own key (ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY, BROWSER_USE_API_KEY).
+    Unset -> browser-use's default model (bu-4.0 on BROWSER_USE_API_KEY)."""
+    if not spec:
+        return ChatBrowserUse()
+    provider, sep, model = spec.partition(":")
+    chat = CHAT.get(provider.strip().lower())
+    if not sep or not model.strip() or chat is None:
+        raise SystemExit(f"LLM={spec!r}: use <provider>:<model>, provider one of {', '.join(CHAT)}")
+    return chat(model.strip())
+
+
 async def main() -> None:
     key = os.environ.get("HUMANLESS_API_KEY") or (await create_sandbox_key())["key"]
     async with HumanlessMCP(key) as humanless:
         agent = Agent(
             TASK,
-            llm=os.environ.get("LLM"),  # None -> browser-use's default model
+            llm=make_llm(os.environ.get("LLM")),
             browser=Browser(),
             tools=humanless.register(Tools()),
             extend_system_message=MCP_HINT,
