@@ -1,7 +1,7 @@
 {
   "name": "humanless-email-login-template",
   "version": "1.0.0",
-  "description": "Stagehand + Browserbase + Humanless: email OTP and magic-link sign-in on apps you own or are authorized to test",
+  "description": "Stagehand + Browserbase + Humanless: the agent gets the emailed code or magic link and finishes the login, unattended.",
   "type": "module",
   "main": "index.ts",
   "scripts": {
