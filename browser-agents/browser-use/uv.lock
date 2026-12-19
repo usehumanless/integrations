@@ -635,8 +635,11 @@ source = { editable = "." }
 dependencies = [
     { name = "browser-use" },
     { name = "httpx" },
+    { name = "httpx2" },
     { name = "humanless" },
     { name = "mcp" },
+    { name = "pydantic" },
+    { name = "pydantic-ai-slim" },
 ]
 
 [package.dev-dependencies]
@@ -650,8 +653,11 @@ dev = [
 requires-dist = [
     { name = "browser-use", specifier = "==1.0.9" },
     { name = "httpx", specifier = "==0.29.0" },
+    { name = "httpx2", specifier = "==2.18.0" },
     { name = "humanless", specifier = "==0.1.1" },
     { name = "mcp", specifier = "==2.3.0" },
+    { name = "pydantic", specifier = "==2.14.3" },
+    { name = "pydantic-ai-slim", specifier = "==2.66.0" },
 ]
 
 [package.metadata.requires-dev]

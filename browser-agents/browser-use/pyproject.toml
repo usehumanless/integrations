@@ -21,7 +21,10 @@ dependencies = [
   "browser-use==1.0.9",
   "humanless==0.1.1",
   "httpx==0.29.0",
+  "httpx2==2.18.0",
   "mcp==2.3.0",
+  "pydantic==2.14.3",
+  "pydantic-ai-slim==2.66.0",
 ]
 
 [project.urls]
