@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Dict, List, Optional, Sequence, Type
+from typing import Any, Dict, List, Literal, Optional, Sequence, Type
 
 from crewai.tools import BaseTool, EnvVar
-from humanless import Humanless
+from humanless import Humanless, HumanlessError, HumanlessTimeoutError
 from humanless_agent_tools import TOOLS, HumanlessAgentClient, mint_sandbox_key, select_tools
+from humanless_agent_tools._tools import _code_text, _message_text, error_result
 from humanless_agent_tools._schemas import (
     AuthenticatorInput,
     CreateIdentityInput,
@@ -180,3 +181,64 @@ def humanless_tools(
     if client is None:
         client = HumanlessAgentClient(api_key, base_url=base_url)
     return [TOOL_CLASSES[d.name](client=client, base_url=base_url) for d in select_tools(include, exclude)]
+
+
+# ---- humanless_get_code: one tool, every channel -----------------------------------------------------------------
+
+GET_CODE_DESCRIPTION = (
+    "Get the current verification code for an identity in one call, whatever the site sends: "
+    'channel "email" or "sms" waits for the next message and returns the parsed OTP code and/or magic link; '
+    'channel "totp" returns the current authenticator code (the identity\'s own secret, or an imported '
+    'authenticator by authenticator_id or issuer); "any" (default) waits for the next email or SMS. '
+    "Submit the sign-up or login form before calling it for email/SMS. "
+    "Use only for apps and accounts you own or are authorized to use or test."
+)
+
+
+class GetCodeInput(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    identity_id: str = Field(description="Identity ID from create_verification_identity or list_identities")
+    channel: Literal["any", "email", "sms", "totp"] = Field(
+        default="any", description='Where the code comes from: "email", "sms", "totp", or "any" (email or SMS)'
+    )
+    timeout_seconds: float = Field(
+        default=60, gt=0, le=300, description="email/sms only: how long to wait for the message (max 300)"
+    )
+    since_unix_ms: Optional[int] = Field(
+        default=None, ge=0, description="email/sms only: ignore messages received before this time (Unix ms)"
+    )
+    authenticator_id: Optional[str] = Field(
+        default=None, max_length=64, description="totp only: an imported authenticator's ID"
+    )
+    issuer: Optional[str] = Field(
+        default=None, min_length=1, max_length=200, description="totp only: pick the imported authenticator by issuer"
+    )
+
+
+class HumanlessGetCodeTool(HumanlessBaseTool):
+    """One tool for email OTP / magic link, SMS OTP and TOTP: one Humanless REST call per invocation
+    (``GET /v1/identities/{id}/messages/wait`` or ``GET /v1/identities/{id}/totp``)."""
+
+    name: str = "humanless_get_code"
+    description: str = GET_CODE_DESCRIPTION
+    args_schema: Type[BaseModel] = GetCodeInput
+
+    def _run(self, **kwargs: Any) -> str:
+        a = GetCodeInput(**{k: v for k, v in kwargs.items() if v is not None})
+        try:
+            if a.channel == "totp":
+                t = self.client.get_totp(a.identity_id, authenticator_id=a.authenticator_id, issuer=a.issuer)
+                return _code_text(t, "TOTP code")
+            msg = self.client.wait_for_message(
+                a.identity_id, channel=a.channel, timeout=a.timeout_seconds, since_ms=a.since_unix_ms
+            )
+        except HumanlessTimeoutError:
+            return (
+                f"No {'email or SMS' if a.channel == 'any' else a.channel} message arrived within "
+                f"{a.timeout_seconds:g} seconds. Make sure the form was submitted, then call humanless_get_code "
+                "again with the same identity_id."
+            )
+        except HumanlessError as e:
+            return error_result(e).text
+        return _message_text(msg)

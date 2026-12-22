@@ -26,6 +26,27 @@ Crew(agents=[qa], tasks=[task]).kickoff()
 
 Single tools: `HumanlessCreateIdentityTool()`, `HumanlessWaitForCodeTool()`, ... (each reads `HUMANLESS_API_KEY`, or pass `api_key=` / `client=`). API errors are returned as text (`Error <status> <code>: ...`). `use_backup_code` and `store_backup_codes` set `keep_across_turns=False` so recovery codes are not replayed on later turns.
 
+## One tool for every code: `humanless_get_code`
+
+Email OTP, magic link, SMS OTP or authenticator (TOTP) code in one tool and one REST call, so a crew never has to pick between `wait_for_verification_code`, `get_totp_code` and `get_authenticator_code`:
+
+```python
+from crewai import Agent
+from crewai_humanless import HumanlessGetCodeTool
+
+agent = Agent(role="Portal operator", goal="Log in to the supplier portal", backstory="Runs our own accounts.",
+              tools=[HumanlessGetCodeTool()])   # reads HUMANLESS_API_KEY
+```
+
+| Argument | Meaning |
+|---|---|
+| `identity_id` | The connected identity (from the dashboard, `create_verification_identity` or `list_identities`) |
+| `channel` | `email`, `sms`, `totp`, or `any` (default: next email or SMS) |
+| `timeout_seconds` / `since_unix_ms` | email/SMS: how long to wait (max 300 s); ignore older messages |
+| `authenticator_id` / `issuer` | TOTP: pick an imported authenticator instead of the identity's own secret |
+
+Email/SMS calls `GET /v1/identities/{id}/wait`; TOTP calls `GET /v1/identities/{id}/totp`. Returns `OTP: 482913`, `Magic link: ...` or `TOTP code: 123456 (valid for 18 more seconds)`; timeouts and API errors come back as text the agent can act on. It is not in `humanless_tools()` (add it explicitly) so the default toolset keeps matching the MCP server. SMS needs a phone number you own connected in the dashboard; sandbox keys are email/TOTP only.
+
 ## Tools
 
 | Tool | What it does |
