@@ -1,0 +1,9 @@
+name: humanless
+version: "1.0.0"
+description: Check delivery to a Humanless staging inbox without displaying the message.
+author: Humanless
+requires_hermes: ">=0.23.6"
+requires_env:
+  - HUMANLESS_API_KEY
+provides_tools:
+  - humanless_email_delivery
