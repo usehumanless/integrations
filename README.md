@@ -2,7 +2,7 @@
 
 Identity for AI agents: [Humanless](https://usehumanless.com/?utm_source=gh-integrations&utm_medium=readme) gives an agent disposable email inboxes with parsed OTP codes and magic links, TOTP codes and imported authenticator apps, for testing sign-up, login and 2FA on apps you own or are authorized to test.
 
-This repository holds the framework integrations. Every agent-facing tool uses the same names and descriptions as the [Humanless MCP server](https://usehumanless.com/docs?utm_source=gh-integrations&utm_medium=readme) (`create_verification_identity`, `wait_for_verification_code`, `get_totp_code`, `enroll_authenticator`, `delete_verification_identity`, ...). [`mcp-tools.json`](mcp-tools.json) is a snapshot of the server's `tools/list`, and each package's tests check their tools against it.
+This repository holds the framework integrations. The agent SDK packages use the same names and descriptions as the [Humanless MCP server](https://usehumanless.com/docs?utm_source=gh-integrations&utm_medium=readme) (`create_verification_identity`, `wait_for_verification_code`, `get_totp_code`, `enroll_authenticator`, `delete_verification_identity`, ...). [`mcp-tools.json`](mcp-tools.json) is a snapshot of the server's `tools/list`, and the SDK tests check their tools against it.
 
 | Folder | Package | Framework |
 |---|---|---|
@@ -12,6 +12,13 @@ This repository holds the framework integrations. Every agent-facing tool uses t
 | [`browser-agents/browser-use`](browser-agents/browser-use) | `humanless-browser-use` (PyPI) | browser-use 1.0 |
 | [`browser-agents/stagehand`](browser-agents/stagehand) | template / helper | Stagehand v4 |
 | [`browser-agents/skyvern-bridge`](browser-agents/skyvern-bridge) | `humanless-skyvern-bridge` (PyPI) | Skyvern `totp_url` |
+
+## Staging workflows
+
+- [Dify](dify) creates an inbox and checks for a delivery.
+- [Hermes Agent](hermes) checks delivery from an existing test inbox.
+- [Corsair](corsair) exposes delivery status through the account API.
+- [Vercel Eve](eve) manages test identities with approval on each call.
 
 SDKs: [humanless-js](https://github.com/usehumanless/humanless-js), [humanless-python](https://github.com/usehumanless/humanless-python). MCP server: [usehumanless/mcp](https://github.com/usehumanless/mcp).
 
