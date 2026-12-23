@@ -7,7 +7,7 @@
 **Target:** `browserbase/templates` → new template `typescript/humanless-signup-2fa`
 
 ## What
-A Stagehand v4 template that completes a full sign-up: types a fresh [Humanless](https://usehumanless.com) email
+A Stagehand v4 template that completes a full sign-up: types a fresh [Humanless](https://usehumanless.com/?utm_source=browserbase-template&utm_medium=template) email
 address, waits for the emailed verification code, reads the 2FA `otpauth://` URI with `extract()`, imports it into
 Humanless and types the TOTP code. Works with a local browser or Browserbase (`browserbase.launch`).
 
