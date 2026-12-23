@@ -1,11 +1,16 @@
 version: 0.0.1
 type: plugin
 author: usehumanless
+repo: https://github.com/usehumanless/integrations
+contact: hello@usehumanless.com
+network:
+  domains:
+    - api.usehumanless.com
 name: humanless
 label:
   en_US: Humanless
 description:
-  en_US: Create an email inbox for a staging test and check delivery without returning message contents.
+  en_US: Check an agent’s saved browser sessions and logins by site, create temporary identities and track email verification.
 icon: icon.svg
 resource:
   memory: 268435456

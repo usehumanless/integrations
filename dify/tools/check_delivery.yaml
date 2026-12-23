@@ -2,13 +2,11 @@ identity:
   name: check_delivery
   author: usehumanless
   label:
-    en_US: Check email delivery
+    en_US: Check email verification status
 description:
   human:
-    en_US: Wait up to ten seconds for an email in your own test inbox. Returns delivery
-      status and time only.
-  llm: Wait up to ten seconds for an email in your own test inbox. Returns delivery
-    status and time only.
+    en_US: Wait up to ten seconds for an email in your own test inbox. Returns delivery status, time and message type when available.
+  llm: Wait up to ten seconds for an email in your own test inbox. Returns status, time and message type when available. Never returns codes or links.
 parameters:
 - name: identity_id
   type: string

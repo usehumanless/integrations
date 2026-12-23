@@ -2,14 +2,23 @@ identity:
   name: create_inbox
   author: usehumanless
   label:
-    en_US: Create a test inbox
+    en_US: Create an agent email identity
 description:
   human:
-    en_US: Create one email-only inbox for a staging test. Expires after one hour.
+    en_US: Create a temporary email identity for an authorized agent workflow. Expires after one hour.
       Uses plan allowance or prepaid credits.
-  llm: Create one email-only inbox for a staging test. Expires after one hour. Uses
+  llm: Create a temporary email identity for an authorized agent workflow. Expires after one hour. Uses
     plan allowance or prepaid credits.
-parameters: []
+parameters:
+  - name: require_approval
+    type: boolean
+    required: false
+    default: false
+    form: form
+    label:
+      en_US: Require owner approval for codes and sign-in links
+    human_description:
+      en_US: Hold parsed email codes and links until the account owner approves in Humanless.
 extra:
   python:
     source: tools/create_inbox.py

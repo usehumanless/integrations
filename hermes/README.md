@@ -1,10 +1,21 @@
-# Email delivery checks for Hermes
+# Humanless agent identities for Hermes
 
-Use this with a staging inbox you control. Install from the catalog with
-`hermes plugins install humanless` once listed, or copy this directory to
+Copy this directory to
 your profile's plugins/humanless folder. Set HUMANLESS_API_KEY through the
 active Hermes profile and restart Hermes. Prefer a read-only key scoped to
 one test identity. The plugin uses requests from Hermes.
+
+## Check sign-in options
+
+Before a scheduled export, ask Hermes to run `humanless_sign_in_options`
+with the authorized identity_id and origin `https://portal.example.org`.
+The plugin reads login and session metadata from api.usehumanless.com with
+the profile key. Only `has_session` and `has_login` reach the agent.
+It compares the origin locally, never loads cookies or passwords, and
+does not visit the site. A saved session may still be revoked. If neither
+flag is true, ask the owner to connect the account.
+
+## Check email delivery
 
 Record Unix milliseconds just before your app sends a test message. Ask
 Hermes to run humanless_email_delivery with that since_ms and the inbox

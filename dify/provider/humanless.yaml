@@ -4,7 +4,7 @@ identity:
   label:
     en_US: Humanless
   description:
-    en_US: Test email delivery in staging workflows.
+    en_US: Check an agent’s saved browser sessions and logins by site, create temporary identities and track email verification.
   icon: icon.svg
 credentials_for_provider:
   api_key:
@@ -16,6 +16,7 @@ credentials_for_provider:
       en_US: Use a key with read access. Creating an inbox also requires create access.
     url: https://app.usehumanless.com/?via=dify
 tools:
+  - tools/sign_in_options.yaml
   - tools/create_inbox.yaml
   - tools/check_delivery.yaml
 extra:
