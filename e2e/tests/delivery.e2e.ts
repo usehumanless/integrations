@@ -16,12 +16,17 @@ async function post(path: string, body: object, key?: string) {
   return response.json();
 }
 
-test('the signup form delivers an email to a new inbox', async ({ app, screen }) => {
+test('an isolated agent identity receives a signup challenge', async ({ app, screen }) => {
   await app.open('/demo/acme');
   // Skip the sample message so it can't satisfy the delivery assertion.
   const demo = await post('/sandbox/keys', { starter: false });
   if (!demo.sandbox || !demo.key) throw new Error('Expected a sandbox key');
-  const inbox = await post('/identities', { channels: ['email'], ttl_seconds: 900 }, demo.key);
+  const inbox = await post('/identities', { channels: ['email', 'totp'], ttl_seconds: 900 }, demo.key);
+
+  // Only assert non-sensitive metadata. A failed test must not dump the identity.
+  expect(inbox.status).toBe('active');
+  expect(inbox.channels.includes('totp')).toBe(true);
+  expect(Date.parse(inbox.expires_at)).toBeGreaterThan(Date.now());
 
   await screen.getByRole('textbox', { name: 'Work email' }).fill(inbox.email);
   await screen.getByRole('button', { name: 'Send verification code' }).click();
@@ -32,5 +37,7 @@ test('the signup form delivers an email to a new inbox', async ({ app, screen })
     { headers: { Authorization: `Bearer ${demo.key}` }, signal: AbortSignal.timeout(30000) },
   );
   expect(receipt.status).toBe(200);
-  expect((await receipt.json()).channel).toBe('email');
+  const message = await receipt.json();
+  expect(message.channel).toBe('email');
+  expect(message.type).toBe('otp');
 });
