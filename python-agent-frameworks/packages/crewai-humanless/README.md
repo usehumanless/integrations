@@ -3,7 +3,7 @@
 **Identity for AI agents.** [Humanless](https://usehumanless.com/?utm_source=crewai-humanless&utm_medium=readme) tools for CrewAI: email inboxes with parsed OTP codes and magic links, TOTP, authenticator import (QR / otpauth / setup key) and backup codes, so a crew can finish sign-up, login and 2FA on apps you own or are authorized to test. Built like `crewai_tools` tools (`BaseTool` subclasses with `args_schema` and `env_vars`).
 
 ```bash
-pip install crewai-humanless
+pip install "crewai-humanless>=0.2.0"   # 0.2.0 adds humanless_get_code
 export HUMANLESS_API_KEY=hl_live_...   # prefer a scoped per-agent key
 ```
 
