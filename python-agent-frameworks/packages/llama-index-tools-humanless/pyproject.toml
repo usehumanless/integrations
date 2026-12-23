@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llama-index-tools-humanless"
-version = "0.1.0"
+version = "0.1.1"
 description = "Run AI agents unattended behind 2FA: Humanless tool spec for LlamaIndex. Your agent gets the authenticator (TOTP), email or SMS code and finishes payer, insurance, supplier and tax portal logins."
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
@@ -15,8 +15,8 @@ maintainers = [{ name = "humanless" }]
 keywords = ["llama-index", "ai-agents", "identity", "humanless", "otp", "totp", "2fa", "tools"]
 dependencies = [
   "llama-index-core>=0.13.0,<0.15",
-  "humanless-agent-tools>=0.1.0,<0.2",
-  "humanless>=0.1.1,<0.2",
+  "humanless-agent-tools>=0.1.1,<0.2",
+  "humanless>=0.1.1,<0.4",
 ]
 
 [project.urls]

@@ -15,7 +15,7 @@ from ._client import HumanlessAgentClient, mint_sandbox_key
 from ._schemas import WAIT_DEFAULT_TIMEOUT_S, WAIT_MAX_TIMEOUT_S, D
 from ._tools import TOOL_NAMES, TOOLS, USE_POLICY, ToolDef, ToolResult, error_result, select_tools
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "D",

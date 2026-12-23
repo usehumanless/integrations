@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11, <3.14"
 resolution-markers = [
     "python_full_version >= '3.13'",
@@ -502,7 +502,7 @@ wheels = [
 
 [[package]]
 name = "crewai-humanless"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "packages/crewai-humanless" }
 dependencies = [
     { name = "crewai" },
@@ -514,7 +514,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "crewai", specifier = ">=1.0.0,<2.0.0" },
-    { name = "humanless", specifier = ">=0.1.1,<0.2" },
+    { name = "humanless", specifier = ">=0.1.1,<0.4" },
     { name = "humanless-agent-tools", editable = "packages/humanless-agent-tools" },
     { name = "pydantic", specifier = ">=2.7,<3" },
 ]
@@ -1104,19 +1104,19 @@ wheels = [
 
 [[package]]
 name = "humanless"
-version = "0.1.1"
+version = "0.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f1/89/1d7a02cbba445b509f1282a9dea980d0d6c176114018c2561a30e64099f9/humanless-0.1.1.tar.gz", hash = "sha256:e1f33606033f9e476edf0f255f9669c595a93a3bdba653114bfc551719a72560", size = 20239, upload-time = "2026-12-04T09:16:02.792Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/43/46ca97e5c608dee528be4b351f367fb55751c910503d89d9afc6fbb79ee5/humanless-0.3.2.tar.gz", hash = "sha256:ef37ac92a6b7215182c01766d527c2045144d0ed220d697d90e137742404b8e9", size = 33112, upload-time = "2026-12-15T18:10:10.461Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/06/acd10f1a8cbb698c131a20aa3d75215674d5bf3aac6bb4c0a618b296612c/humanless-0.1.1-py3-none-any.whl", hash = "sha256:9540476037b58759e7159af3abaa222eba176094d6f710cdb1c2bda75003e2d1", size = 15482, upload-time = "2026-12-04T09:16:01.529Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/e5/3b70be81d257017be69eb43ac0fc59d69f8c92cbd4bfe9acf564c925516e/humanless-0.3.2-py3-none-any.whl", hash = "sha256:a299652a2117e2c03bbc425713571d3e6969bd8cf09fdb77bd9801a8918a726e", size = 24461, upload-time = "2026-12-15T18:10:09.17Z" },
 ]
 
 [[package]]
 name = "humanless-agent-tools"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/humanless-agent-tools" }
 dependencies = [
     { name = "httpx" },
@@ -1127,7 +1127,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.24,<1" },
-    { name = "humanless", specifier = ">=0.1.1,<0.2" },
+    { name = "humanless", specifier = ">=0.1.1,<0.4" },
     { name = "pydantic", specifier = ">=2.7,<3" },
 ]
 
@@ -1167,7 +1167,7 @@ requires-dist = [
 dev = [
     { name = "build", specifier = "==1.6.1" },
     { name = "crewai", specifier = "==1.15.49" },
-    { name = "humanless", specifier = "==0.1.1" },
+    { name = "humanless", specifier = "==0.3.2" },
     { name = "langchain-core", specifier = "==1.9.0" },
     { name = "langchain-tests", specifier = "==1.2.0" },
     { name = "llama-index-core", specifier = "==0.14.26" },
@@ -1559,7 +1559,7 @@ wheels = [
 
 [[package]]
 name = "langchain-humanless"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/langchain-humanless" }
 dependencies = [
     { name = "humanless" },
@@ -1570,7 +1570,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "humanless", specifier = ">=0.1.1,<0.2" },
+    { name = "humanless", specifier = ">=0.1.1,<0.4" },
     { name = "humanless-agent-tools", editable = "packages/humanless-agent-tools" },
     { name = "langchain-core", specifier = ">=1.0.0,<2.0.0" },
     { name = "pydantic", specifier = ">=2.7,<3" },
@@ -1721,7 +1721,7 @@ wheels = [
 
 [[package]]
 name = "llama-index-tools-humanless"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "packages/llama-index-tools-humanless" }
 dependencies = [
     { name = "humanless" },
@@ -1731,7 +1731,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "humanless", specifier = ">=0.1.1,<0.2" },
+    { name = "humanless", specifier = ">=0.1.1,<0.4" },
     { name = "humanless-agent-tools", editable = "packages/humanless-agent-tools" },
     { name = "llama-index-core", specifier = ">=0.13.0,<0.15" },
 ]
