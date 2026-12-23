@@ -6,8 +6,7 @@ import { browserbase, localBrowser, type ModelName, Stagehand } from "@browserba
 import { z } from "zod/v4";
 import { DEMO_URL, freshTotp, humanlessClient, parseOtpauthUri, SIGNUP_URL } from "./humanless.js";
 
-// Your own account: an identity with the site's authenticator already enrolled in Humanless (README, "Your site").
-// Only point this at accounts you own or are authorized to use.
+// Your own account: an identity with the site's authenticator already enrolled in Humanless (README, "Point it at your own portal").
 const APP_URL = process.env.APP_URL;
 const IDENTITY_ID = process.env.HUMANLESS_IDENTITY_ID;
 const AUTHENTICATOR_ID = process.env.HUMANLESS_AUTHENTICATOR_ID;
@@ -56,7 +55,7 @@ async function main() {
       const variables = { username: process.env.APP_USERNAME ?? "", password: process.env.APP_PASSWORD ?? "" };
       for (const step of STEPS.login) await stagehand.act(step, { variables });
     } else {
-      // Demo: a throwaway sandbox inbox signs up to Acme and turns on 2FA, so the TOTP step below is real.
+      // Demo: a temporary sandbox inbox signs up to Acme and turns on 2FA, so the TOTP step below is real.
       const identity = await humanless.createIdentity({ channels: ["email"], ttl_seconds: 900 });
       identityId = identity.identity_id;
       console.log(`Demo inbox ${identity.email}`);
