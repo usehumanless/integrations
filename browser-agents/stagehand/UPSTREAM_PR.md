@@ -7,7 +7,7 @@
 **Target:** `browserbase/templates` → new template `typescript/humanless-signup-2fa`
 
 ## What
-A Stagehand v4 template that completes a full sign-up: types a fresh [Humanless](https://usehumanless.com/?utm_source=browserbase-template&utm_medium=template) email
+A Stagehand v4 template that completes a full sign-up: types a fresh [Humanless](https://usehumanless.com/) email
 address, waits for the emailed verification code, reads the 2FA `otpauth://` URI with `extract()`, imports it into
 Humanless and types the TOTP code. Works with a local browser or Browserbase (`browserbase.launch`).
 
@@ -34,5 +34,6 @@ verification. Sandbox keys only receive mail from the demo app.
 **Body:** Template for the case the existing 2FA/MFA examples skip: the agent hits the authenticator-code screen on a
 returning login. Humanless stores the TOTP secret and returns the current code (REST); the code is passed via
 `act` variables so the model never sees it; codes with <5 s left wait for the next. Runs against a public demo app
-with a free sandbox key, no account; `npm run smoke` proves the 2FA half with no keys. Sibling of #113 (email OTP). Source: `templates/humanless-mfa-handling`.
+with a free sandbox key, no account; `npm run smoke` proves the 2FA half with no keys. Sibling of #113 (email OTP). Email OTP, SMS, approvals and MCP: https://usehumanless.com/guides/stagehand-2fa. Source: `templates/humanless-mfa-handling`.
+**Before opening:** strip every `?utm_*` from the template's `README.md` and `humanless.ts` (maintainers reject tracking params), drop the README's 48-hour done-for-you line, and keep links absolute (no `../` paths).
 **Gate:** outside-repo PR needs GH_TOKEN (founder). Not opened.

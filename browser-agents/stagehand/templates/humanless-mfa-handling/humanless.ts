@@ -6,14 +6,17 @@ import { Humanless } from "humanless";
 export const BASE = process.env.HUMANLESS_BASE_URL ?? "https://api.usehumanless.com";
 export const DEMO_URL = `${BASE}/demo/acme`;
 export const SIGNUP_URL =
-  "https://usehumanless.com/signup?utm_source=browserbase-template&utm_medium=template&utm_campaign=mfa-handling";
+  "https://app.usehumanless.com/signup?utm_source=browserbase-template&utm_medium=template";
 
 /** HUMANLESS_API_KEY if set, else a free 1-hour sandbox key (it only works with the demo app). */
 export async function humanlessClient(): Promise<{ humanless: Humanless; sandbox: boolean }> {
   let apiKey = process.env.HUMANLESS_API_KEY;
   const sandbox = !apiKey;
   if (!apiKey) {
-    const res = await fetch(`${BASE}/v1/sandbox/keys`, { method: "POST", headers: internalHeader() });
+    const res = await fetch(`${BASE}/v1/sandbox/keys?utm_source=browserbase-template`, {
+      method: "POST",
+      headers: internalHeader(),
+    });
     if (!res.ok) throw new Error(`Could not get a Humanless sandbox key: HTTP ${res.status}`);
     apiKey = ((await res.json()) as { key: string }).key;
   }
