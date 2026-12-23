@@ -85,3 +85,11 @@ def test_rejects_unknown_channel(tool, ident):
 
 def test_not_in_default_toolset(api):
     assert "humanless_get_code" not in {t.name for t in humanless_tools(client=api.agent_client())}
+
+
+def test_version_matches_pyproject():
+    import pathlib, re
+    import crewai_humanless
+
+    text = (pathlib.Path(__file__).resolve().parents[1] / "pyproject.toml").read_text()
+    assert re.search(r'^version = "([^"]+)"', text, re.M).group(1) == crewai_humanless.__version__
