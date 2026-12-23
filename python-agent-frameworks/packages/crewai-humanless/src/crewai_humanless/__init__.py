@@ -6,6 +6,7 @@ from crewai_humanless.tools import (
     HumanlessCreateIdentityTool,
     HumanlessDeleteIdentityTool,
     HumanlessEnrollAuthenticatorTool,
+    HumanlessGetCodeTool,
     HumanlessGetAuthenticatorCodeTool,
     HumanlessGetTotpTool,
     HumanlessListAuthenticatorsTool,
@@ -17,7 +18,7 @@ from crewai_humanless.tools import (
     humanless_tools,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "TOOL_CLASSES",
@@ -25,6 +26,7 @@ __all__ = [
     "HumanlessCreateIdentityTool",
     "HumanlessDeleteIdentityTool",
     "HumanlessEnrollAuthenticatorTool",
+    "HumanlessGetCodeTool",
     "HumanlessGetAuthenticatorCodeTool",
     "HumanlessGetTotpTool",
     "HumanlessListAuthenticatorsTool",
