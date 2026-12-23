@@ -12,7 +12,10 @@ test("Eve requires a key and asks before every tool", () => {
     process.env.HUMANLESS_API_KEY = "fixture";
     assert.deepEqual(eve.headers(), { Authorization: "Bearer fixture" });
     assert.equal(eve.url, "https://api.usehumanless.com/mcp");
-    assert.equal(eve.tools.allow.length, 3);
+    assert.deepEqual([...eve.tools.allow].sort(), [
+      "create_verification_identity", "delete_verification_identity",
+      "list_authenticators", "list_identities", "list_passkeys",
+    ]);
     for (const toolName of [...eve.tools.allow, "unknown"]) {
       assert.equal(eve.approval({ toolName }), "user-approval");
     }

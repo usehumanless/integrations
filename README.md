@@ -18,7 +18,7 @@ This repository holds the framework integrations. The agent SDK packages use the
 - [Dify](dify) checks saved sessions and logins by site, provisions temporary email identities with optional owner approval and reports verification status.
 - [Hermes Agent](hermes) checks saved sign-in options and email delivery for an existing identity.
 - [Corsair](corsair) checks saved sign-in options and email delivery through the connected account.
-- [Vercel Eve](eve) manages test identities with approval on each call.
+- [Vercel Eve](eve) manages agent identities and checks authenticator and passkey enrollment with approval on each call.
 
 SDKs: [humanless-js](https://github.com/usehumanless/humanless-js), [humanless-python](https://github.com/usehumanless/humanless-python). MCP server: [usehumanless/mcp](https://github.com/usehumanless/mcp).
 
