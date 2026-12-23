@@ -8,6 +8,7 @@ This repository holds the framework integrations. The agent SDK packages use the
 |---|---|---|
 | [`ts-agent-sdks`](ts-agent-sdks) | [`@usehumanless/ai-tools`](https://www.npmjs.com/package/@usehumanless/ai-tools) (npm) | Vercel AI SDK, Mastra, OpenAI Agents SDK (JS) |
 | [`python-agent-frameworks`](python-agent-frameworks) | `humanless-agent-tools`, `langchain-humanless`, `llama-index-tools-humanless`, `crewai-humanless` (PyPI) | LangChain, LlamaIndex, CrewAI |
+| [`agno`](agno) | Python example | Agno agent tool for saved session and login availability |
 | [`n8n`](n8n) | `n8n-nodes-humanless` (npm, published from [usehumanless/n8n-nodes-humanless](https://github.com/usehumanless/n8n-nodes-humanless)) | n8n |
 | [`browser-agents/browser-use`](browser-agents/browser-use) | `humanless-browser-use` (PyPI) | browser-use 1.0 |
 | [`browser-agents/stagehand`](browser-agents/stagehand) | template / helper | Stagehand v4 |
