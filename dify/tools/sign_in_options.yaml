@@ -1,0 +1,31 @@
+identity:
+  name: sign_in_options
+  author: usehumanless
+  label:
+    en_US: Check saved sign-in options
+description:
+  human:
+    en_US: Check whether an agent identity has a stored browser session or login for one authorized site.
+  llm: Check for a saved session or login before starting a browser task. Returns has_session and has_login. A stored session may have been revoked by the site.
+parameters:
+  - name: identity_id
+    type: string
+    required: true
+    label:
+      en_US: Humanless identity UUID
+    human_description:
+      en_US: Existing identity authorized for this workflow.
+    llm_description: UUID of the workflow's authorized identity.
+    form: llm
+  - name: origin
+    type: string
+    required: true
+    label:
+      en_US: Site origin
+    human_description:
+      en_US: HTTPS origin such as https://app.example.org without a path.
+    llm_description: Exact HTTPS origin of the authorized app, without a path.
+    form: llm
+extra:
+  python:
+    source: tools/sign_in_options.py

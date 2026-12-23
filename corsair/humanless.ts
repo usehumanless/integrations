@@ -12,7 +12,35 @@ const output = z.discriminatedUnion("status", [
   z.object({ status: z.literal("approval_pending") }),
 ]);
 
+const signInInput = z.object({
+  identityId: z.string().uuid(),
+  origin: z.string().regex(/^https:\/\/[a-zA-Z0-9.-]+(?::[0-9]{1,5})?\/?$/),
+});
+const signInOutput = z.object({ hasSession: z.boolean(), hasLogin: z.boolean() });
+const metadata = z.array(z.object({ origin: z.string() }));
+
 const endpoints = {
+  identities: {
+    async signInOptions(ctx: Context, args: z.input<typeof signInInput>): Promise<z.output<typeof signInOutput>> {
+      const { identityId, origin } = signInInput.parse(args);
+      if (!ctx.key) throw new AuthMissingError("humanless", "api_key");
+      const site = new URL(origin).origin;
+      async function hasSaved(kind: "sessions" | "logins") {
+        const url = new URL(`https://api.usehumanless.com/v1/identities/${identityId}/${kind}`);
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${ctx.key}` },
+          redirect: "error",
+          signal: AbortSignal.timeout(10000),
+        });
+        if (response.status !== 200) throw new Error(`Humanless returned HTTP ${response.status}`);
+        const data = await response.json().catch(() => null);
+        const rows = metadata.safeParse(data?.[kind]);
+        if (!rows.success) throw new Error("Invalid Humanless metadata");
+        return rows.data.some(row => row.origin === site);
+      }
+      return { hasSession: await hasSaved("sessions"), hasLogin: await hasSaved("logins") };
+    },
+  },
   inboxes: {
     async delivery(ctx: Context, args: z.input<typeof input>): Promise<z.output<typeof output>> {
       const { identityId, sinceMs } = input.parse(args);
@@ -45,8 +73,12 @@ export function humanless(options: { key?: string } = {}): Plugin {
     authConfig,
     options: { authType: "api_key" },
     endpoints,
-    endpointMeta: { "inboxes.delivery": { riskLevel: "read", description: "Check staging email delivery after a given time." } },
-    endpointSchemas: { "inboxes.delivery": { input, output } },
+    endpointMeta: {
+      "identities.signInOptions": { riskLevel: "read", description: "Check saved session and login availability for one authorized site." },
+      "inboxes.delivery": { riskLevel: "read", description: "Check staging email delivery after a given time." } },
+    endpointSchemas: {
+      "identities.signInOptions": { input: signInInput, output: signInOutput },
+      "inboxes.delivery": { input, output } },
     keyBuilder: async (ctx) => {
       const key = options.key ?? await ctx.keys?.get_api_key();
       if (!key) throw new AuthMissingError("humanless", "api_key");

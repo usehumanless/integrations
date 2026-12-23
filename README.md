@@ -13,11 +13,11 @@ This repository holds the framework integrations. The agent SDK packages use the
 | [`browser-agents/stagehand`](browser-agents/stagehand) | template / helper | Stagehand v4 |
 | [`browser-agents/skyvern-bridge`](browser-agents/skyvern-bridge) | `humanless-skyvern-bridge` (PyPI) | Skyvern `totp_url` |
 
-## Staging workflows
+## Agent sign-in workflows
 
-- [Dify](dify) creates an inbox and checks for a delivery.
-- [Hermes Agent](hermes) checks delivery from an existing test inbox.
-- [Corsair](corsair) exposes delivery status through the account API.
+- [Dify](dify) checks saved sessions and logins by site, provisions temporary email identities with optional owner approval and reports verification status.
+- [Hermes Agent](hermes) checks saved sign-in options and email delivery for an existing identity.
+- [Corsair](corsair) checks saved sign-in options and email delivery through the connected account.
 - [Vercel Eve](eve) manages test identities with approval on each call.
 
 SDKs: [humanless-js](https://github.com/usehumanless/humanless-js), [humanless-python](https://github.com/usehumanless/humanless-python). MCP server: [usehumanless/mcp](https://github.com/usehumanless/mcp).

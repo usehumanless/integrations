@@ -41,7 +41,10 @@ def delivery(key, identity_id, since_ms):
             raise ValueError
     except (ValueError, KeyError, AttributeError, TypeError):
         raise ValueError("Invalid delivery receipt.") from None
-    return {"status": "received", "received_at": stamp.isoformat()}
+    result = {"status": "received", "received_at": stamp.isoformat()}
+    if msg.get("type") in ("otp", "magic_link", "raw"):
+        result["message_type"] = msg["type"]
+    return result
 
 
 def call(key, method, route, **kwargs):
@@ -56,10 +59,15 @@ def call(key, method, route, **kwargs):
     return res
 
 
-def create(key):
-    res = call(key, "POST", "/identities", json={"channels": ["email"], "ttl_seconds": 3600})
+def create(key, require_approval=False):
+    body = {"channels": ["email"], "ttl_seconds": 3600}
+    if require_approval:
+        body["require_approval"] = True
+    res = call(key, "POST", "/identities", json=body)
     try:
         data = res.json()
+        if require_approval and data.get("require_approval") is not True:
+            raise ValueError
         email = data["email"]
         if not isinstance(email, str) or "@" not in email:
             raise ValueError

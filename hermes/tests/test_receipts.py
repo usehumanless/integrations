@@ -10,7 +10,7 @@ class Receipts(unittest.TestCase):
     def test_registration(self):
         ctx = Mock()
         register(ctx)
-        self.assertEqual(ctx.register_tool.call_args.kwargs["name"], "humanless_email_delivery")
+        self.assertEqual({c.kwargs["name"] for c in ctx.register_tool.call_args_list}, {"humanless_email_delivery", "humanless_sign_in_options"})
 
     @patch("requests.get")
     def test_wait(self, get):
