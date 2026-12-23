@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "langchain-humanless"
-version = "0.1.0"
+version = "0.1.1"
 description = "Run AI agents unattended behind 2FA: Humanless tools for LangChain and LangGraph. Your agent gets the authenticator (TOTP), email or SMS code and finishes payer, insurance, supplier and tax portal logins."
 readme = "README.md"
 requires-python = ">=3.11,<4.0"
@@ -14,8 +14,8 @@ authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
 keywords = ["langchain", "ai-agents", "identity", "langgraph", "humanless", "otp", "totp", "2fa", "tools"]
 dependencies = [
   "langchain-core>=1.0.0,<2.0.0",
-  "humanless-agent-tools>=0.1.0,<0.2",
-  "humanless>=0.1.1,<0.2",
+  "humanless-agent-tools>=0.1.1,<0.2",
+  "humanless>=0.1.1,<0.4",
   "pydantic>=2.7,<3",
 ]
 

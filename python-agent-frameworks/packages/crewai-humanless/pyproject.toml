@@ -14,8 +14,8 @@ authors = [{ name = "Ninety Nine Oranges", email = "hello@usehumanless.com" }]
 keywords = ["crewai", "ai-agents", "identity", "crewai-tools", "humanless", "otp", "totp", "2fa", "tools"]
 dependencies = [
   "crewai>=1.0.0,<2.0.0",
-  "humanless-agent-tools>=0.1.0,<0.2",
-  "humanless>=0.1.1,<0.2",
+  "humanless-agent-tools>=0.1.1,<0.2",
+  "humanless>=0.1.1,<0.4",
   "pydantic>=2.7,<3",
 ]
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "humanless-agent-tools"
-version = "0.1.0"
+version = "0.1.1"
 description = "Run AI agents unattended behind 2FA: framework-agnostic Humanless tools. Your agent gets the authenticator (TOTP), email or SMS code and finishes payer, insurance, supplier and tax portal logins. Core of langchain-humanless, llama-index-tools-humanless, crewai-humanless."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -24,7 +24,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "humanless>=0.1.1,<0.2",
+  "humanless>=0.1.1,<0.4",
   "httpx>=0.24,<1",
   "pydantic>=2.7,<3",
 ]
