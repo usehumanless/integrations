@@ -1,6 +1,11 @@
 version: 0.0.1
 type: plugin
 author: usehumanless
+repo: https://github.com/usehumanless/integrations
+contact: hello@usehumanless.com
+network:
+  domains:
+    - api.usehumanless.com
 name: humanless
 label:
   en_US: Humanless
