@@ -34,5 +34,5 @@ verification. Sandbox keys only receive mail from the demo app.
 **Body:** Template for the case the existing 2FA/MFA examples skip: the agent hits the authenticator-code screen on a
 returning login. Humanless stores the TOTP secret and returns the current code (REST); the code is passed via
 `act` variables so the model never sees it; codes with <5 s left wait for the next. Runs against a public demo app
-with a free sandbox key, no account. Sibling of #113 (email OTP). Source: `templates/humanless-mfa-handling`.
+with a free sandbox key, no account; `npm run smoke` proves the 2FA half with no keys. Sibling of #113 (email OTP). Source: `templates/humanless-mfa-handling`.
 **Gate:** outside-repo PR needs GH_TOKEN (founder). Not opened.
