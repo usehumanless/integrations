@@ -1,0 +1,14 @@
+{
+    "name": "humanless-email-check",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "e2e run"
+    },
+    "devDependencies": {
+        "@e2e-dev/web": "0.17.2",
+        "@types/node": "26.6.12",
+        "e2e": "0.26.1",
+        "typescript": "7.1.2"
+    }
+}
