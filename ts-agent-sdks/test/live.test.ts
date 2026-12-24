@@ -27,7 +27,7 @@ describe.skipIf(!live)("live: sandbox key + demo Acme app", () => {
     // Reuse a sandbox key with HUMANLESS_SANDBOX_KEY (minting is limited to 5 per hour per address).
     let key = process.env.HUMANLESS_SANDBOX_KEY;
     if (!key) {
-      const mint = await fetch(`${BASE}/v1/sandbox/keys`, { method: "POST", headers: { accept: "application/json" } });
+      const mint = await fetch(`${BASE}/v1/sandbox/keys`, { method: "POST", headers: { accept: "application/json", ...(process.env.INTERNAL_TRAFFIC_TOKEN ? { "X-Humanless-Internal": process.env.INTERNAL_TRAFFIC_TOKEN } : {}) } });
       expect(mint.status, await mint.clone().text()).toBe(201);
       const sb = (await mint.json()) as { key: string; sandbox: boolean };
       expect(sb.sandbox).toBe(true);

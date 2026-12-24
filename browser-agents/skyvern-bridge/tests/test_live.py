@@ -22,6 +22,8 @@ from humanless_skyvern_bridge import BridgeConfig, create_app
 from tests.test_contract import SKYVERN_KEY, skyvern_post, skyvern_reads
 
 API = os.environ.get("HUMANLESS_BASE_URL", "https://api.usehumanless.com")
+# Marks our own runs so they don't count as outside sandbox traffic.
+INTERNAL = {"X-Humanless-Internal": os.environ["INTERNAL_TRAFFIC_TOKEN"]} if os.environ.get("INTERNAL_TRAFFIC_TOKEN") else {}
 pytestmark = [
     pytest.mark.live,
     pytest.mark.skipif(os.environ.get("HUMANLESS_LIVE") != "1", reason="set HUMANLESS_LIVE=1"),
@@ -58,7 +60,7 @@ def test_authenticator_route_serves_the_right_totp():
 
 
 def test_email_route_serves_the_code_the_demo_app_sent():
-    key = os.environ.get("HUMANLESS_SANDBOX_KEY") or httpx.post(f"{API}/v1/sandbox/keys").raise_for_status().json()["key"]
+    key = os.environ.get("HUMANLESS_SANDBOX_KEY") or httpx.post(f"{API}/v1/sandbox/keys", headers=INTERNAL).raise_for_status().json()["key"]
     h = {"authorization": f"Bearer {key}"}
     with httpx.Client(base_url=API, headers=h, timeout=30) as hl:
         idn = hl.post("/v1/identities", json={"channels": ["email"]}).raise_for_status().json()

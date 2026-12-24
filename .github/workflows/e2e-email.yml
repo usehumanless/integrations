@@ -8,6 +8,9 @@ jobs:
   delivery:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # Marks the run as our own traffic. Without it the test skips itself rather than mint an unmarked production key.
+      INTERNAL_TRAFFIC_TOKEN: ${{ secrets.INTERNAL_TRAFFIC_TOKEN }}
     defaults:
       run:
         working-directory: e2e
