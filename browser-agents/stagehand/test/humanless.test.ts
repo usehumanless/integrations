@@ -45,6 +45,7 @@ describe("HumanlessKit", () => {
     const { f, calls } = fakeApi();
     expect((await createSandboxKey({ baseUrl: "https://api.test", fetch: f })).key).toBe("hl_live_sbx");
     expect(calls[0].auth).toBeNull();
+    expect(calls[0].body).toEqual({ utm_source: "humanless-stagehand", utm_medium: "package" });
   });
 
   it("surfaces API errors with their code", async () => {
