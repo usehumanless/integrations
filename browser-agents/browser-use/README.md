@@ -11,7 +11,7 @@ finish sign-up and login flows on apps you own or are authorized to test.
 ## Install
 
 ```bash
-pip install 'browser-use==1.0.9' 'humanless-browser-use==0.2.0'
+pip install 'browser-use==1.0.9' 'humanless-browser-use @ git+https://github.com/usehumanless/integrations.git#subdirectory=browser-agents/browser-use'
 # or, from this folder:
 uv sync
 ```
@@ -19,7 +19,7 @@ uv sync
 Set `HUMANLESS_API_KEY` (get one at https://app.usehumanless.com/?utm_source=humanless-browser-use&utm_medium=readme), or try it free with a 1-hour sandbox key:
 
 ```bash
-curl -X POST https://api.usehumanless.com/v1/sandbox/keys   # email/TOTP only; receives mail only from the demo app
+curl -X POST 'https://api.usehumanless.com/v1/sandbox/keys?utm_source=humanless-browser-use&utm_medium=readme'   # email/TOTP only; receives mail only from the demo app
 ```
 
 ## How it plugs into browser-use
@@ -38,7 +38,9 @@ agent sees the same tools either way:
 | `delete_verification_identity(identity_id)` | `{identity_id, status}` |
 
 `wait_for_verification_code` returns whatever the next message holds: an OTP code, a magic link (`url`), or both.
-Channels are `email` and `totp`; SMS is not exposed (coming soon).
+Channels are `email`, `sms` (a US number that receives texts; needs credits or an SMS plan) and `totp`.
+`get_authenticator_code` with only `identity_id` returns the identity's own TOTP code, or its only active imported
+authenticator's.
 
 ```python
 from browser_use import Agent, Browser, Tools

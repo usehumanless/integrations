@@ -233,8 +233,8 @@ TOOLS: Dict[str, ToolDef] = {
             "create_verification_identity",
             "Create verification identity",
             "Create a disposable identity for testing sign-up, login or 2FA on an app you own or are authorized to "
-            "test. Returns an email address (channel \"email\"), (channel \"sms\" is not available yet: SMS is coming "
-            "soon) and/or a TOTP secret to enroll as an authenticator app (channel \"totp\"). Each identity lives up to "
+            "test. Returns an email address (channel \"email\"), a phone number that receives SMS (channel \"sms\", needs "
+            "credits or an SMS plan) and/or a TOTP secret to enroll as an authenticator app (channel \"totp\"). Each identity lives up to "
             "24 hours (ttl_seconds). Use the returned identity_id with wait_for_verification_code. Delete it with "
             "delete_verification_identity when finished. If the identity will receive codes from a major consumer "
             "platform (Google, Apple, Microsoft, Meta, Amazon, ...) because it is the OWNER'S OWN account or test "
