@@ -106,6 +106,23 @@ LLM=openai:<model> OPENAI_API_KEY=... uv run python examples/acme_signup.py
 Without `HUMANLESS_API_KEY` the example mints a sandbox key. The agent opens the Acme demo app, signs up with a fresh
 identity, waits for the emailed code, reads the `otpauth://` URI on the 2FA page, imports it and types the TOTP code.
 
+## Sign in to your own site past 2FA
+
+[`examples/login_2fa.py`](examples/login_2fa.py): the agent signs in, then gets the email/SMS code (or magic link, or
+authenticator code) from Humanless and enters it. The password goes in as browser-use `sensitive_data`, typed only on
+your site's origin; the model never sees it. `since_unix_ms` makes sure an older code in the inbox is never used.
+
+```bash
+uv run python examples/login_2fa.py      # no keys: free 1-hour sandbox key on the Acme demo app (emailed-code step)
+HUMANLESS_API_KEY=hl_live_... HUMANLESS_IDENTITY_ID=<id> APP_URL=https://app.example.com/login \
+  SITE_USERNAME=you@example.com SITE_PASSWORD=... uv run python examples/login_2fa.py
+```
+
+Login mode needs an identity connected to the account's email, phone or authenticator (once, in the dashboard) and a
+real key: sandbox keys only receive the demo app's mail.
+[Create a free account](https://usehumanless.com/signup?utm_source=gh-integrations&utm_medium=readme&utm_campaign=browser-use-2fa-login)
+for a key that works on your sites.
+
 ## Saved logins and sessions
 
 Sign in once, then start later runs already signed in (for your own apps, or apps you have permission to test):
