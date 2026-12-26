@@ -110,7 +110,7 @@ identity, waits for the emailed code, reads the `otpauth://` URI on the 2FA page
 
 [`examples/login_2fa.py`](examples/login_2fa.py): the agent signs in, then gets the email/SMS code (or magic link, or
 authenticator code) from Humanless and enters it. The password goes in as browser-use `sensitive_data`, typed only on
-your site's origin; the model never sees it. `since_unix_ms` makes sure an older code in the inbox is never used.
+your site's origin; the model never sees it. `since_unix_ms`, taken from a `now_unix_ms` clock action (not the model's guess), makes sure an older code in the inbox is never used.
 
 ```bash
 uv run python examples/login_2fa.py      # no keys: free 1-hour sandbox key on the Acme demo app (emailed-code step)

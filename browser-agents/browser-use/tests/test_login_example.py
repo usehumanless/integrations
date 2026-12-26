@@ -38,3 +38,23 @@ def test_login_mode_requires_real_key_and_credentials(drop):
     env = {k: v for k, v in LOGIN_ENV.items() if k != drop}
     with pytest.raises(SystemExit, match=drop):
         login_2fa.plan(env)
+
+
+@pytest.mark.parametrize("env", [{}, LOGIN_ENV])
+def test_tasks_take_since_from_the_clock_action_not_the_model(env):
+    task, _ = login_2fa.plan(env)
+    assert "call now_unix_ms" in task and "note the current time" not in task
+
+
+async def test_now_unix_ms_returns_the_real_clock():
+    import time
+
+    from browser_use import Tools
+
+    tools = login_2fa.add_clock(Tools())
+    action = {t.name: t for t in tools.functions}["now_unix_ms"]
+    assert action.function_schema.json_schema.get("properties", {}) == {}
+    before = int(time.time() * 1000)
+    out = await action.function()
+    after = int(time.time() * 1000)
+    assert before <= out["unix_ms"] <= after
