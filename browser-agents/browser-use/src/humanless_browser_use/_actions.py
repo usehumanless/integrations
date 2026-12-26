@@ -31,7 +31,8 @@ ACTION_NAMES = (
 DESCRIPTIONS = {
     "create_verification_identity": (
         "Create a disposable identity for testing sign-up, login or 2FA on an app you own or are authorized to test. "
-        'Returns an email address (channel "email"), (channel "sms" is not available yet: SMS is coming soon) and/or a '
+        'Returns an email address (channel "email"), a phone number that receives SMS (channel "sms", needs credits or an '
+        'SMS plan) and/or a '
         'TOTP secret to enroll as an authenticator app (channel "totp"). Each identity lives up to 24 hours '
         "(ttl_seconds). Use the returned identity_id with wait_for_verification_code. Delete it with "
         "delete_verification_identity when finished. If the identity will receive codes from a major consumer platform "
@@ -135,10 +136,18 @@ def _base_url(base_url: Optional[str]) -> str:
     return url[:-3] if url.lower().endswith("/v1") else url
 
 
-async def create_sandbox_key(base_url: Optional[str] = None) -> dict[str, Any]:
-    """POST /v1/sandbox/keys: a free 1-hour demo key (email/TOTP only; receives mail only from the Acme demo app)."""
+async def create_sandbox_key(
+    base_url: Optional[str] = None, *, utm_source: str = "humanless-browser-use", utm_medium: str = "package"
+) -> dict[str, Any]:
+    """POST /v1/sandbox/keys: a free 1-hour demo key (email/TOTP only; receives mail only from the Acme demo app).
+
+    Tagged with utm_source/utm_medium so the key (and a later claim) is attributed to this package."""
     async with httpx.AsyncClient(timeout=30) as http:
-        res = await http.post(f"{_base_url(base_url)}/v1/sandbox/keys", headers={"accept": "application/json"})
+        res = await http.post(
+            f"{_base_url(base_url)}/v1/sandbox/keys",
+            headers={"accept": "application/json"},
+            json={"utm_source": utm_source, "utm_medium": utm_medium},
+        )
     if res.status_code >= 400:
         try:
             err = res.json().get("error", {})
@@ -190,15 +199,17 @@ class HumanlessActions:
         declared_platforms: Optional[list[str]] = None,
     ) -> dict[str, Any]:
         chans = list(channels or ["email"])
-        bad = [c for c in chans if c not in ("email", "totp")]
+        bad = [c for c in chans if c not in ("email", "sms", "totp")]
         if bad:
-            return {"error": f"Unsupported channel(s) {bad}: use \"email\" and/or \"totp\" (SMS is coming soon)."}
+            return {"error": f"Unsupported channel(s) {bad}: use \"email\", \"sms\" and/or \"totp\"."}
         body: dict[str, Any] = {"channels": chans, "ttl_seconds": ttl_seconds or self.default_ttl_seconds}
         if declared_platforms:
             body["declared_platforms"] = list(declared_platforms)
         idn = await self._raw("POST", "/v1/identities", body)
         self.created.append(idn["identity_id"])
         out = {"identity_id": idn["identity_id"], "email": idn.get("email"), "expires_at": idn.get("expires_at")}
+        if idn.get("phone"):
+            out["phone"] = idn["phone"]
         if idn.get("totp_secret"):
             out["totp_secret"] = idn["totp_secret"]
         return out
@@ -254,7 +265,8 @@ class HumanlessActions:
         elif issuer:
             r = await self._raw("GET", f"{base}/totp?issuer={quote(issuer, safe='')}")
         else:
-            return {"error": "Pass authenticator_id (from enroll_authenticator) or issuer."}
+            # Same as the API/MCP server: the identity's own TOTP secret, or its only active imported authenticator.
+            r = await self._raw("GET", f"{base}/totp")
         out = {"code": r["code"], "seconds_remaining": r["seconds_remaining"]}
         if r.get("next_code"):
             out["next_code"] = r["next_code"]  # use it if seconds_remaining is too short to type the code
