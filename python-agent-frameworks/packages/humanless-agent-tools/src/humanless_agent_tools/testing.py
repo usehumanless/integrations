@@ -269,7 +269,7 @@ class DemoAcme:
 
     def enable_2fa(self, email: str, code: str) -> bool:
         """Submits the authenticator code; True when the demo app accepted it."""
-        return "You're all set" in self._post("2fa", {"email": email, "code": code})
+        return "two-factor authentication turned on" in self._post("2fa", {"email": email, "code": code})
 
 
 def sandbox_key_for_tests(cache_path: Optional[str] = None) -> str:

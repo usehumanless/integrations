@@ -33,7 +33,7 @@ async function main() {
 
     const code = await freshTotp(humanless, identity.identity_id, auth.authenticator_id);
     const done = await post("/2fa", { email: identity.email!, code });
-    if (!done.includes("all set")) throw new Error("the demo app did not accept the authenticator code");
+    if (!done.includes("two-factor authentication turned on")) throw new Error("the demo app did not accept the authenticator code");
     console.log("4/4 authenticator code accepted: 2FA passed with no person in the loop");
     console.log(`OK against ${BASE}. Your own accounts: ${SIGNUP_URL}`);
   } finally {

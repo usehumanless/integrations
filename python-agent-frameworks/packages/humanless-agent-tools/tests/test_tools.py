@@ -187,3 +187,17 @@ def test_enroll_algorithm_any_case(api, client):
     r = run(client, "enroll_authenticator", identity_id=idn["identity_id"], secret="JBSWY3DPEHPK3PXP", algorithm="sha-256")
     assert not r.is_error, r.text
     assert api.requests[-1][2]["algorithm"] == "SHA256"
+
+
+def test_demo_acme_enable_2fa_reads_current_done_page():
+    # the demo's success page copy changed ("You're all set" -> "Your agent just cleared email + 2FA") and
+    # enable_2fa reported a failed 2FA on a passing flow; it keys on the stable alert line instead
+    from humanless_agent_tools.testing import DemoAcme
+
+    done = ("<h1>Your agent just cleared email + 2FA</h1><div class=\"alert ok\">Account created, email verified "
+            "and two-factor authentication turned on.</div>")
+    pages = {"/demo/acme/2fa": done}
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, text=pages.get(req.url.path, "<p>Wrong code</p>")))
+    assert DemoAcme("https://api.test", httpx.Client(transport=transport)).enable_2fa("a@b.c", "123456") is True
+    pages.clear()
+    assert DemoAcme("https://api.test", httpx.Client(transport=transport)).enable_2fa("a@b.c", "000000") is False

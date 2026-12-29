@@ -95,7 +95,7 @@ def scripted_model() -> FunctionModel:
             call = ToolCallPart("get_authenticator_code", {"identity_id": state["inbox"]["identity_id"],
                                                           "authenticator_id": state["authenticator_id"]})
         else:
-            call = ToolCallPart("finish", {"result": last.strip()[:500], "success": "all set" in last})
+            call = ToolCallPart("finish", {"result": last.strip()[:500], "success": "two-factor authentication turned on" in last})
         return ModelResponse(parts=[call])
 
     return FunctionModel(step, model_name="scripted-acme")
@@ -118,6 +118,5 @@ async def test_agent_signs_up_on_acme_with_humanless_actions():
     finally:
         await humanless.cleanup()
     result = str(history.final_result())
-    assert "all set" in result, result
     assert "two-factor authentication turned on" in result
     assert humanless.created == []
