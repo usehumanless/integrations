@@ -38,7 +38,7 @@ async def test_agent_passes_email_code_and_totp_via_humanless_mcp():
                 judge=False,
             )
             history = await agent.run(max_steps=15, timeout=240)
-            assert "all set" in str(history.final_result()), history.final_result()
+            assert "two-factor authentication turned on" in str(history.final_result()), history.final_result()
             # the deterministic check: Playwright reads the page the agent left
             cdp = await pw.chromium.connect_over_cdp(await devtools_url(profile))  # sees every tab browser-use opened
             texts = [await p.locator("body").inner_text() for c in cdp.contexts for p in c.pages]

@@ -69,7 +69,7 @@ describe.skipIf(!live)("live: sandbox key + demo Acme app", () => {
       expect(totp.ok, JSON.stringify(totp)).toBe(true);
       const code = totp.seconds_remaining <= 2 && totp.next_code ? totp.next_code : totp.code;
       const page3 = await acme("2fa", { email, code });
-      expect(page3).toContain("You're all set");
+      expect(page3).toContain("two-factor authentication turned on");
 
       // 4. It shows up in list_identities.
       const list = await oaCall("list_identities", { include_ended: null, limit: 10, cursor: null });

@@ -126,7 +126,7 @@ describe.runIf(live)('live (sandbox key)', () => {
 		});
 		expect(String(enrolled.current_code)).toMatch(/^\d{6,8}$/);
 		const done = await (await form('2fa', { email, code: String(enrolled.current_code) })).text();
-		expect(done).toContain("You're all set");
+		expect(done).toContain('two-factor authentication turned on');
 
 		// 6. TOTP codes for the imported authenticator and the identity's own secret
 		const [authCode] = await run({

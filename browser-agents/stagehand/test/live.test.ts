@@ -27,7 +27,6 @@ describe.skipIf(!live)("live: Stagehand + Humanless on the Acme demo", () => {
         if (process.env.DEBUG_SCRIPT) console.log(prompts.slice(-2).map((p) => p.slice(-1500)).join("\n----\n"));
         expect(result.email).toMatch(/@usehumanless\.com$/);
         expect(result.authenticatorId).toBeTruthy();
-        expect(result.confirmation).toMatch(/all set/i);
         expect(result.confirmation).toMatch(/two-factor authentication turned on/i);
         // the email and codes went through Stagehand variables: the "LLM" was asked about %email% / %code%
         expect(prompts.some((p) => p.includes("%email%"))).toBe(true);
