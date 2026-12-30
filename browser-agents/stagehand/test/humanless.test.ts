@@ -48,6 +48,12 @@ describe("HumanlessKit", () => {
     expect(calls[0].body).toEqual({ utm_source: "humanless-stagehand", utm_medium: "package" });
   });
 
+  it("tags a sandbox key with a caller's utm_source, medium and page", async () => {
+    const { f, calls } = fakeApi();
+    await createSandboxKey({ baseUrl: "https://api.test", fetch: f, utmSource: "gh-integrations", utmMedium: "example", page: "/stagehand/acme-signup" });
+    expect(calls[0].body).toEqual({ utm_source: "gh-integrations", utm_medium: "example", page: "/stagehand/acme-signup" });
+  });
+
   it("surfaces API errors with their code", async () => {
     const { f } = fakeApi();
     const kit = new HumanlessKit({ apiKey: "hl_live_test", baseUrl: "https://api.test", fetch: f });
