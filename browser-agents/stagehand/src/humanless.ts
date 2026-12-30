@@ -56,10 +56,10 @@ async function parse<T>(res: Response): Promise<T> {
 
 /**
  * POST /v1/sandbox/keys: a free 1-hour demo key (email/TOTP only, receives mail only from the Acme demo app).
- * Tagged with utm_source/utm_medium so the key (and a later claim) is attributed to this package.
+ * Tagged with utm_source/utm_medium (and page, when given) so the key and a later claim are attributed to this package.
  */
 export async function createSandboxKey(
-  opts: { baseUrl?: string; fetch?: typeof fetch; utmSource?: string; utmMedium?: string } = {},
+  opts: { baseUrl?: string; fetch?: typeof fetch; utmSource?: string; utmMedium?: string; page?: string } = {},
 ): Promise<{ key: string; expires_at: string }> {
   const f = opts.fetch ?? fetch;
   const base = normalize(opts.baseUrl ?? process.env.HUMANLESS_BASE_URL ?? DEFAULT_BASE_URL);
@@ -67,7 +67,11 @@ export async function createSandboxKey(
     await f(`${base}/v1/sandbox/keys`, {
       method: "POST",
       headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify({ utm_source: opts.utmSource ?? "humanless-stagehand", utm_medium: opts.utmMedium ?? "package" }),
+      body: JSON.stringify({
+        utm_source: opts.utmSource ?? "humanless-stagehand",
+        utm_medium: opts.utmMedium ?? "package",
+        ...(opts.page ? { page: opts.page } : {}),
+      }),
     }),
   );
 }

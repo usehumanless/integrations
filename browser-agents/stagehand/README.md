@@ -1,20 +1,20 @@
 # humanless-stagehand
 
 Identity for AI agents: [Stagehand](https://github.com/browserbase/stagehand) v4 + [Humanless](https://usehumanless.com/?utm_source=humanless-stagehand&utm_medium=readme)
-for sign-up and login flows that need a real inbox, an emailed code or magic link and TOTP 2FA, on apps you own or are
-authorized to test. Stagehand's `act()` / `extract()` drive the page; Humanless supplies the email address and the codes.
-
-> **Use policy.** Use Humanless only for apps and accounts you own or are authorized to use or test. Never create
-> bulk or fake accounts, and never use it to get around someone else's verification.
+for sign-up and login flows that need a real inbox, an emailed code or magic link and TOTP 2FA. Stagehand's `act()` / `extract()` drive the page; Humanless supplies the email address and the codes.
 
 ## Install
 
 ```bash
-npm install @browserbasehq/stagehand@4.5.0 humanless@0.1.1 zod@4.6.6 humanless-stagehand@0.1.0
+git clone https://github.com/usehumanless/integrations && cd integrations/browser-agents/stagehand
+npm install
 ```
 
+`humanless-stagehand` isn't on npm yet: import from `./src/index.js` in this folder (it pins
+`@browserbasehq/stagehand@4.5.0`, `humanless` and `zod`).
+
 Node 22.18+ (Stagehand 4.5 requirement) and Chrome for local runs. Set `HUMANLESS_API_KEY`, or get a free 1-hour
-sandbox key: `curl -X POST https://api.usehumanless.com/v1/sandbox/keys` (email/TOTP only; receives mail only from
+sandbox key: `curl -X POST 'https://api.usehumanless.com/v1/sandbox/keys?utm_source=gh-integrations&utm_medium=readme&page=/stagehand'` (email/TOTP only; receives mail only from
 the demo app).
 
 ## How it plugs into Stagehand
@@ -26,7 +26,7 @@ codes go in through Stagehand **variables**, so the model only sees `%email%` / 
 ```ts
 import { localBrowser, Stagehand } from "@browserbasehq/stagehand";
 import { z } from "zod";
-import { HumanlessKit } from "humanless-stagehand";
+import { HumanlessKit } from "./src/index.js"; // "humanless-stagehand" once published
 
 const humanless = new HumanlessKit();                 // HUMANLESS_API_KEY
 const browser = await localBrowser.launch();

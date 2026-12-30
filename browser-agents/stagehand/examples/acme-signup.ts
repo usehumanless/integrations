@@ -19,7 +19,12 @@ const apiKey =
   process.env.STAGEHAND_MODEL_API_KEY ??
   (modelName.startsWith("openai/") ? process.env.OPENAI_API_KEY : modelName.startsWith("anthropic/") ? process.env.ANTHROPIC_API_KEY : process.env.GOOGLE_API_KEY);
 
-const humanless = new HumanlessKit({ apiKey: process.env.HUMANLESS_API_KEY ?? (await createSandboxKey()).key });
+const humanless = new HumanlessKit({
+  apiKey:
+    process.env.HUMANLESS_API_KEY ?? (
+      await createSandboxKey({ utmSource: "gh-integrations", utmMedium: "example", page: "/stagehand/acme-signup" })
+    ).key,
+});
 
 const browser = process.env.BROWSERBASE_API_KEY
   ? await browserbase.launch({ apiKey: process.env.BROWSERBASE_API_KEY })
